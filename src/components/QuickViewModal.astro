@@ -26,15 +26,6 @@
           <img id="qv-image" src="" alt="Producto" class="max-h-64 sm:max-h-72 w-auto object-contain transition-transform duration-300 hover:scale-105" />
         </div>
 
-        <div class="mt-4 flex items-center justify-between text-xs text-gray-500 bg-gray-50 rounded-xl p-3 border border-gray-100">
-          <div class="flex items-center gap-1.5 text-emerald-700 font-semibold">
-            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-            </svg>
-            <span>Stock Certificado JIMACO</span>
-          </div>
-          <span id="qv-stock" class="font-bold text-gray-800">En bodega</span>
-        </div>
       </div>
 
       <!-- Columna Derecha: Información, Precios y Compra -->
@@ -134,7 +125,6 @@
       document.getElementById('qv-description').textContent = product.description;
       document.getElementById('qv-image').src = product.image;
       document.getElementById('qv-image').alt = product.name;
-      document.getElementById('qv-stock').textContent = `${product.stock} ${product.unit}s disponibles`;
       document.getElementById('qv-qty-input').value = 1;
 
       // Badge

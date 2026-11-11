@@ -189,22 +189,6 @@ const countsByCategory = CATEGORIES.reduce((acc, cat) => {
             </ul>
           </div>
 
-          <!-- Bloque: Disponibilidad -->
-          <div class="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-xs">
-            <h3 class="font-display font-extrabold text-sm uppercase tracking-wider text-jimaco-dark mb-3">
-              Disponibilidad
-            </h3>
-            <label class="flex items-center gap-2.5 text-xs text-gray-700 cursor-pointer select-none">
-              <input
-                type="checkbox"
-                id="filter-in-stock"
-                checked
-                class="rounded text-jimaco-primary focus:ring-jimaco-primary w-4 h-4 border-gray-300"
-              />
-              <span class="font-semibold text-emerald-800">Solo productos con stock inmediato</span>
-            </label>
-          </div>
-
           <!-- Botón Limpiar Filtros -->
           <button
             type="button"
@@ -360,7 +344,7 @@ const countsByCategory = CATEGORIES.reduce((acc, cat) => {
     let minPrice = null;
     let maxPrice = null;
     let selectedBrands = [];
-    let onlyInStock = true;
+    let onlyInStock = false;
     let sortBy = 'relevante';
 
     function initFilterEngine() {

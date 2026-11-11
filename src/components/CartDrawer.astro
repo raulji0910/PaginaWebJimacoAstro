@@ -85,11 +85,8 @@
                 <span id="cart-tax" class="font-medium text-gray-800">$ 0 COP</span>
               </div>
               <div class="flex justify-between items-center text-gray-500">
-                <span class="flex items-center gap-1">
-                  <span>Envío:</span>
-                  <span class="text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-semibold text-[10px]">A convenir / Samper Mendoza</span>
-                </span>
-                <span class="text-gray-700 font-medium">Por calcular</span>
+                <span>Envío:</span>
+                <span class="text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-semibold text-[10px] text-right">Pagas el envío tan pronto te llegue</span>
               </div>
               <div class="pt-2 border-t border-gray-200 flex justify-between items-baseline">
                 <div>
@@ -101,6 +98,7 @@
                 </div>
               </div>
             </div>
+
 
             <!-- Botones de Acción (El doble flujo: Pago en línea y Cotización formal) -->
             <div class="space-y-2 pt-0.5">
@@ -114,18 +112,6 @@
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
                 </svg>
                 <span>Pagar en Línea con PSE / Tarjeta</span>
-              </button>
-
-              <!-- Botón 2: Cotizar por WhatsApp (B2B) -->
-              <button
-                id="btn-quote-whatsapp"
-                type="button"
-                class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold uppercase tracking-wider text-xs py-2.5 px-4 rounded-xl shadow-xs hover:shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-                  <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.669-.699c.969.586 1.761.882 2.791.882h.004c3.179 0 5.767-2.587 5.767-5.766.001-3.187-2.575-5.768-5.77-5.768zm3.376 8.163c-.144.405-.837.774-1.17.824-.312.045-.634.06-1.579-.331-.767-.318-1.572-.942-2.284-1.654-.712-.712-1.336-1.517-1.654-2.284-.391-.945-.376-1.267-.331-1.579.05-.333.419-1.026.824-1.17.135-.048.28-.063.409-.063.136 0 .273.003.391.01.12.007.28-.045.438.334.164.394.56 1.365.61 1.465.05.1.083.218.016.35-.067.133-.1.217-.199.333-.1.117-.21.261-.3.35-.1.1-.205.209-.088.409.117.2.52 1.026 1.114 1.556.767.683 1.414.894 1.614.994.2.1.317.083.434-.05.117-.133.5-.583.633-.783.133-.2.267-.167.45-.1.183.067 1.167.55 1.367.65.2.1.333.15.383.233.05.083.05.483-.094.888z"></path>
-                </svg>
-                <span>Solicitar Cotización por WhatsApp</span>
               </button>
 
               <!-- Enlace Vaciar Carrito & Medios de pago en una sola línea -->
@@ -183,15 +169,72 @@
     </div>
 
     <div class="flex flex-col sm:flex-row gap-3">
-      <button id="btn-modal-test-success" class="flex-1 bg-jimaco-orange hover:bg-jimaco-orangeHover text-white font-display font-bold uppercase text-xs py-3 px-4 rounded-xl shadow-md transition-all text-center cursor-pointer">
+      <button id="btn-modal-test-success" class="w-full bg-jimaco-orange hover:bg-jimaco-orangeHover text-white font-display font-bold uppercase text-xs py-3 px-4 rounded-xl shadow-md transition-all text-center cursor-pointer">
         Simular Pago Exitoso
-      </button>
-      <button id="btn-modal-quote-wa" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold uppercase text-xs py-3 px-4 rounded-xl shadow-md transition-all text-center cursor-pointer">
-        Cotizar por WhatsApp
       </button>
     </div>
   </div>
 </div>
+
+<!-- Notificación de pago exitoso (animación + sonido) -->
+<div id="payment-success" class="fixed inset-0 z-[10001] hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm" role="alertdialog" aria-modal="true" aria-labelledby="ps-title">
+  <div id="ps-confetti" class="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true"></div>
+  <div id="ps-card" class="ps-card relative bg-white rounded-3xl max-w-sm w-full px-6 pt-10 pb-7 shadow-2xl text-center overflow-hidden">
+    <div class="ps-glow absolute -top-24 left-1/2 -translate-x-1/2 w-72 h-72 rounded-full bg-emerald-400/25 blur-3xl pointer-events-none"></div>
+
+    <div class="relative w-28 h-28 mx-auto mb-5">
+      <span class="ps-ring absolute inset-0 rounded-full bg-emerald-400/40"></span>
+      <span class="ps-ring ps-ring-2 absolute inset-0 rounded-full bg-emerald-400/30"></span>
+      <svg class="relative w-28 h-28" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+        <circle class="ps-circle-bg" cx="50" cy="50" r="44" fill="#1C6521"/>
+        <circle class="ps-circle" cx="50" cy="50" r="44" stroke="#88D67C" stroke-width="5" stroke-linecap="round"/>
+        <path class="ps-check" d="M30 52 L44 66 L71 36" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <h3 id="ps-title" class="ps-rise ps-d1 font-display text-2xl font-extrabold text-jimaco-dark">¡Pago exitoso!</h3>
+    <p class="ps-rise ps-d2 text-sm text-gray-500 mt-1">Recibimos tu pedido. Gracias por confiar en JIMACO.</p>
+
+    <div class="ps-rise ps-d3 mt-5 rounded-2xl bg-emerald-50 border border-emerald-100 px-4 py-3 text-left space-y-1.5">
+      <div class="flex justify-between text-xs text-gray-500"><span>Pedido</span><span id="ps-order" class="font-mono font-bold text-gray-800">#JM-000000</span></div>
+      <div class="flex justify-between items-baseline"><span class="text-xs text-gray-500">Total pagado</span><span id="ps-amount" class="font-display text-xl font-extrabold text-jimaco-primary">0</span></div>
+    </div>
+
+    <button id="ps-close" type="button" class="ps-rise ps-d4 mt-6 w-full bg-jimaco-primary hover:bg-jimaco-primaryDark text-white font-display font-extrabold uppercase tracking-wider text-sm py-3 rounded-xl shadow-md transition-colors cursor-pointer">
+      Seguir comprando
+    </button>
+  </div>
+</div>
+
+<style>
+  .ps-card { animation: psCardIn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+  @keyframes psCardIn { from { opacity: 0; transform: translateY(40px) scale(0.85); } to { opacity: 1; transform: none; } }
+
+  .ps-circle-bg { transform-origin: 50% 50%; animation: psPop 0.5s 0.15s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+  .ps-circle { stroke-dasharray: 277; stroke-dashoffset: 277; transform: rotate(-90deg); transform-origin: 50% 50%; animation: psDraw 0.7s 0.2s ease-out forwards; }
+  .ps-check { stroke-dasharray: 60; stroke-dashoffset: 60; animation: psDraw 0.45s 0.7s ease-out forwards; }
+  @keyframes psDraw { to { stroke-dashoffset: 0; } }
+  @keyframes psPop { from { transform: scale(0); } to { transform: scale(1); } }
+
+  .ps-ring { animation: psRing 1.6s 0.75s ease-out infinite; opacity: 0; }
+  .ps-ring-2 { animation-delay: 1.15s; }
+  @keyframes psRing { 0% { transform: scale(0.9); opacity: 0.9; } 100% { transform: scale(1.9); opacity: 0; } }
+
+  .ps-rise { opacity: 0; animation: psRise 0.5s ease-out forwards; }
+  .ps-d1 { animation-delay: 0.85s; } .ps-d2 { animation-delay: 0.95s; } .ps-d3 { animation-delay: 1.05s; } .ps-d4 { animation-delay: 1.15s; }
+  @keyframes psRise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  .ps-bit { position: absolute; top: -12px; width: 9px; height: 14px; border-radius: 2px; opacity: 0; animation: psFall linear forwards; }
+  @keyframes psFall {
+    0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 1; }
+    100% { transform: translate3d(var(--dx), 105vh, 0) rotate(var(--rot)); opacity: 1; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ps-card, .ps-circle-bg, .ps-circle, .ps-check, .ps-rise { animation-duration: 0.01s; animation-delay: 0s; }
+    .ps-ring, .ps-bit { display: none; }
+  }
+</style>
 
 <!-- Lógica del Carrito en Cliente (LocalStorage & Eventos Reactivos) -->
 <script is:inline>
@@ -200,8 +243,7 @@
 
     function formatCOP(amount) {
       return new Intl.NumberFormat('es-CO', {
-        style: 'currency',
-        currency: 'COP',
+        minimumFractionDigits: 0,
         maximumFractionDigits: 0
       }).format(amount);
     }
@@ -414,8 +456,90 @@
       }
     };
 
+    // Sonido de éxito (acorde ascendente sintetizado, sin archivos de audio)
+    function playSuccessSound() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        const master = ctx.createGain();
+        master.gain.value = 0.22;
+        master.connect(ctx.destination);
+        [[523.25, 0], [659.25, 0.11], [783.99, 0.22], [1046.5, 0.36]].forEach(([freq, t]) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.value = freq;
+          const start = ctx.currentTime + t;
+          g.gain.setValueAtTime(0.0001, start);
+          g.gain.exponentialRampToValueAtTime(1, start + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, start + 0.7);
+          osc.connect(g);
+          g.connect(master);
+          osc.start(start);
+          osc.stop(start + 0.75);
+        });
+        setTimeout(() => ctx.close(), 1600);
+      } catch (e) {}
+    }
+
+    function launchConfetti() {
+      const box = document.getElementById('ps-confetti');
+      if (!box) return;
+      box.innerHTML = '';
+      const colors = ['#1C6521', '#88D67C', '#FF6A1C', '#FFD23F', '#ffffff'];
+      for (let i = 0; i < 70; i++) {
+        const bit = document.createElement('span');
+        bit.className = 'ps-bit';
+        bit.style.left = Math.random() * 100 + '%';
+        bit.style.background = colors[i % colors.length];
+        bit.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px');
+        bit.style.setProperty('--rot', (Math.random() * 900 - 450) + 'deg');
+        bit.style.animationDuration = (2.2 + Math.random() * 1.8) + 's';
+        bit.style.animationDelay = (0.5 + Math.random() * 0.9) + 's';
+        box.appendChild(bit);
+      }
+    }
+
+    function showPaymentSuccess(total) {
+      const overlay = document.getElementById('payment-success');
+      if (!overlay) return;
+      const amount = document.getElementById('ps-amount');
+      const order = document.getElementById('ps-order');
+      if (amount) amount.textContent = formatCOP(total);
+      if (order) order.textContent = '#JM-' + String(Math.floor(100000 + Math.random() * 900000));
+
+      // Reinicia las animaciones para que se repitan en cada pago
+      const card = document.getElementById('ps-card');
+      if (card) {
+        const clone = card.cloneNode(true);
+        card.replaceWith(clone);
+        const closeBtn = clone.querySelector('#ps-close');
+        if (closeBtn) closeBtn.addEventListener('click', hidePaymentSuccess);
+      }
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      launchConfetti();
+      playSuccessSound();
+    }
+
+    function hidePaymentSuccess() {
+      const overlay = document.getElementById('payment-success');
+      if (!overlay) return;
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    window.JimacoCart.showPaymentSuccess = showPaymentSuccess;
+
     // Listeners del DOM
     document.addEventListener('DOMContentLoaded', () => {
+      const psOverlay = document.getElementById('payment-success');
+      const psClose = document.getElementById('ps-close');
+      if (psClose) psClose.addEventListener('click', hidePaymentSuccess);
+      if (psOverlay) psOverlay.addEventListener('click', (e) => { if (e.target === psOverlay) hidePaymentSuccess(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hidePaymentSuccess(); });
+
       updateUI();
 
       // Cerrar Drawer
@@ -488,11 +612,12 @@
       const modalTestSuccessBtn = document.getElementById('btn-modal-test-success');
       if (modalTestSuccessBtn) {
         modalTestSuccessBtn.addEventListener('click', () => {
-          alert('¡Simulación de Transacción Exitosa!\n\nEn la siguiente fase, aquí se conectará el formulario de Wompi / PSE con el comprobante bancario oficial.');
+          const paid = getCart().reduce((sum, item) => sum + (item.price * item.quantity), 0);
           checkoutModal.classList.add('hidden');
           checkoutModal.classList.remove('flex');
           window.JimacoCart.clearCart();
           window.JimacoCart.closeCart();
+          showPaymentSuccess(paid);
         });
       }
     });
