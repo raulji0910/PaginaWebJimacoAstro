@@ -99,7 +99,6 @@
               </div>
             </div>
 
-
             <!-- Botones de Acción (El doble flujo: Pago en línea y Cotización formal) -->
             <div class="space-y-2 pt-0.5">
               <!-- Botón 1: Pagar en Línea Ahora -->
@@ -111,7 +110,7 @@
                 <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
                 </svg>
-                <span>Pagar en Línea con PSE / Tarjeta</span>
+                <span>Continuar al pago</span>
               </button>
 
               <!-- Enlace Vaciar Carrito & Medios de pago en una sola línea -->
@@ -142,36 +141,179 @@
   </div>
 </div>
 
+<!-- Pantalla completa de Checkout: resumen del pedido + datos del cliente -->
+<div id="checkout-screen" class="fixed inset-0 z-[9999] hidden flex-col bg-gray-50" role="dialog" aria-modal="true" aria-label="Finalizar compra">
+  <div class="px-4 sm:px-8 py-4 bg-jimaco-dark text-white flex items-center justify-between shrink-0">
+    <button id="checkout-back-btn" type="button" class="inline-flex items-center gap-2 text-sm font-bold text-gray-200 hover:text-white cursor-pointer">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
+      Volver al carrito
+    </button>
+    <h2 class="font-display font-extrabold uppercase tracking-wider text-sm sm:text-base">Finalizar compra</h2>
+    <button id="checkout-close-btn" type="button" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer" aria-label="Cerrar">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+    </button>
+  </div>
+
+  <div class="flex-1 min-h-0 overflow-y-auto">
+    <div class="max-w-6xl mx-auto px-4 sm:px-8 py-6 sm:py-10 grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-10 items-start">
+
+      <!-- Resumen del pedido -->
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-xs p-5 sm:p-6 lg:sticky lg:top-0">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display font-bold text-lg text-gray-900">Tu pedido</h3>
+          <span id="checkout-units-total" class="bg-jimaco-orange text-white font-display font-extrabold text-xs uppercase tracking-wider px-3 py-1 rounded-full">0 unidades</span>
+        </div>
+        <div id="checkout-items" class="space-y-3 max-h-[50vh] overflow-y-auto pr-1"></div>
+        <div class="mt-4 pt-4 border-t border-gray-200 space-y-1.5 text-xs text-gray-600">
+          <div class="flex justify-between"><span>Subtotal base (sin IVA):</span><span id="checkout-subtotal" class="font-medium text-gray-800">0</span></div>
+          <div class="flex justify-between"><span>IVA estimado (19% incluido):</span><span id="checkout-tax" class="font-medium text-gray-800">0</span></div>
+          <div class="flex justify-between items-center"><span>Envío:</span><span class="text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-semibold text-[10px]">Pagas el envío tan pronto te llegue</span></div>
+          <div class="pt-2 border-t border-gray-200 flex justify-between items-baseline">
+            <span class="text-base font-bold text-jimaco-dark font-display">Total a Pagar:</span>
+            <span id="checkout-total" class="text-xl font-extrabold text-jimaco-primary font-display">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Datos del cliente -->
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-xs p-5 sm:p-6">
+            <!-- FORMULARIO DE DATOS DEL CLIENTE -->
+            <div id="customer-form" class="space-y-3 pt-4 border-t border-gray-200">
+              <h3 class="font-display font-bold text-sm text-gray-900">Datos de Entrega</h3>
+
+              <!-- Dirección -->
+              <div>
+                <label class="text-xs font-bold text-gray-700 block mb-1">Dirección *</label>
+                <input id="form-address" type="text" placeholder="Calle 23 #25-06" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-jimaco-primary" />
+              </div>
+
+              <!-- Correo -->
+              <div>
+                <label class="text-xs font-bold text-gray-700 block mb-1">Correo Electrónico *</label>
+                <input id="form-email" type="email" placeholder="tu@email.com" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-jimaco-primary" />
+              </div>
+
+              <!-- Tipo de Documento -->
+              <div>
+                <label class="text-xs font-bold text-gray-700 block mb-1">Tipo de Documento *</label>
+                <select id="form-doc-type" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-jimaco-primary">
+                  <option value="cc">Cédula de Ciudadanía (C.C)</option>
+                  <option value="nit">NIT</option>
+                  <option value="ce">Cédula de Extranjería (C.E)</option>
+                  <option value="pasaporte">Pasaporte</option>
+                </select>
+              </div>
+
+              <!-- Número de Documento -->
+              <div>
+                <label id="label-doc-number" class="text-xs font-bold text-gray-700 block mb-1">Número de Documento *</label>
+                <input id="form-doc-number" type="text" placeholder="1234567890" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-jimaco-primary" />
+              </div>
+
+              <!-- Nombre o Razón Social (cambia según tipo doc) -->
+              <div id="form-name-section" class="space-y-2">
+                <div>
+                  <label class="text-xs font-bold text-gray-700 block mb-1" id="label-name">Nombre *</label>
+                  <input id="form-name" type="text" placeholder="Juan" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-jimaco-primary" />
+                </div>
+                <div id="form-second-name-group">
+                  <label class="text-xs font-bold text-gray-700 block mb-1">Segundo Nombre <span class="font-normal text-gray-400">(opcional)</span></label>
+                  <input id="form-second-name" type="text" placeholder="Carlos" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-jimaco-primary" />
+                </div>
+                <div id="form-surname-group">
+                  <label class="text-xs font-bold text-gray-700 block mb-1">Apellido *</label>
+                  <input id="form-surname" type="text" placeholder="Pérez" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-jimaco-primary" />
+                </div>
+                <div id="form-second-surname-group">
+                  <label class="text-xs font-bold text-gray-700 block mb-1">Segundo Apellido <span class="font-normal text-gray-400">(opcional)</span></label>
+                  <input id="form-second-surname" type="text" placeholder="González" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-jimaco-primary" />
+                </div>
+              </div>
+
+              <!-- Celular -->
+              <div>
+                <label class="text-xs font-bold text-gray-700 block mb-1">Número de Celular *</label>
+                <input id="form-phone" type="tel" placeholder="+57 312 3503397" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-jimaco-primary" />
+              </div>
+
+              <!-- Términos y Condiciones -->
+              <div class="space-y-2 pt-2 border-t border-gray-200">
+                <label class="flex items-start gap-2 cursor-pointer">
+                  <input id="form-terms" type="checkbox" class="mt-1 w-4 h-4 text-jimaco-primary rounded cursor-pointer" />
+                  <span class="text-xs text-gray-600">Acepto los <a href="/terminos-y-condiciones" target="_blank" class="text-jimaco-primary font-bold hover:underline">Términos y Condiciones</a> *</span>
+                </label>
+                <label class="flex items-start gap-2 cursor-pointer">
+                  <input id="form-privacy" type="checkbox" class="mt-1 w-4 h-4 text-jimaco-primary rounded cursor-pointer" />
+                  <span class="text-xs text-gray-600">Acepto la <a href="/politica-privacidad" target="_blank" class="text-jimaco-primary font-bold hover:underline">Política de Privacidad</a> *</span>
+                </label>
+                <label class="flex items-start gap-2 cursor-pointer">
+                  <input id="form-data-treatment" type="checkbox" class="mt-1 w-4 h-4 text-jimaco-primary rounded cursor-pointer" />
+                  <span class="text-xs text-gray-600">Autorizo el <a href="/politica-tratamiento-datos" target="_blank" class="text-jimaco-primary font-bold hover:underline">Tratamiento de mis Datos</a> *</span>
+                </label>
+              </div>
+            </div>
+
+
+        <button
+          id="btn-pay-now"
+          type="button"
+          class="mt-5 w-full bg-jimaco-orange hover:bg-jimaco-orangeHover text-white font-display font-extrabold uppercase tracking-wider text-sm py-3.5 px-4 rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+          <span>Pagar en Línea con PSE / Tarjeta</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
 <!-- Modal Informativo Checkout Sandbox / Wompi -->
 <div id="checkout-modal" class="fixed inset-0 z-[10000] hidden items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
   <div class="bg-white rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative animate-fadeIn border border-gray-100">
     <button id="close-checkout-modal" class="absolute top-4 right-4 text-gray-400 hover:text-gray-700 w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 cursor-pointer">
       ✕
     </button>
-    
-    <div class="w-14 h-14 rounded-2xl bg-amber-100 text-jimaco-orange flex items-center justify-center mb-4">
-      <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-      </svg>
-    </div>
 
-    <h3 class="text-xl font-bold font-display text-gray-900 mb-2">Paso Siguiente: Pasarela de Pago Wompi</h3>
-    <p class="text-sm text-gray-600 mb-4 leading-relaxed">
-      Estás en la interfaz del prototipo de Marketplace. Los productos seleccionados suman <strong id="modal-total-amount" class="text-jimaco-primary font-bold"></strong>.
-    </p>
+    <!-- Contenido Normal (oculto cuando se procesa) -->
+    <div id="checkout-content">
+      <div class="w-14 h-14 rounded-2xl bg-amber-100 text-jimaco-orange flex items-center justify-center mb-4">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+        </svg>
+      </div>
 
-    <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 text-xs text-gray-700 space-y-2 mb-6">
-      <p class="font-bold text-gray-800 flex items-center gap-1.5">
-        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Conexión de Pasarela lista para activar:
+      <h3 class="text-xl font-bold font-display text-gray-900 mb-2">Paso Siguiente: Pasarela de Pago Wompi</h3>
+      <p class="text-sm text-gray-600 mb-4 leading-relaxed">
+        Estás en la interfaz del prototipo de Marketplace. Los productos seleccionados suman <strong id="modal-total-amount" class="text-jimaco-primary font-bold"></strong>.
       </p>
-      <p>1. <strong>Wompi Widget / API:</strong> Permitirá al comprador ingresar su documento, seleccionar PSE, Nequi o tarjeta de crédito sin salir de JIMACO.</p>
-      <p>2. <strong>Facturación y Despacho:</strong> Genera orden en bodega Samper Mendoza para alistamiento del pedido.</p>
+
+      <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 text-xs text-gray-700 space-y-2 mb-6">
+        <p class="font-bold text-gray-800 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Conexión de Pasarela lista para activar:
+        </p>
+        <p>1. <strong>Wompi Widget / API:</strong> Permitirá al comprador ingresar su documento, seleccionar PSE, Nequi o tarjeta de crédito sin salir de JIMACO.</p>
+        <p>2. <strong>Facturación y Despacho:</strong> Genera orden en bodega Samper Mendoza para alistamiento del pedido.</p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button id="btn-modal-test-success" class="w-full bg-jimaco-orange hover:bg-jimaco-orangeHover text-white font-display font-bold uppercase text-xs py-3 px-4 rounded-xl shadow-md transition-all text-center cursor-pointer">
+          Simular Pago Exitoso
+        </button>
+      </div>
     </div>
 
-    <div class="flex flex-col sm:flex-row gap-3">
-      <button id="btn-modal-test-success" class="w-full bg-jimaco-orange hover:bg-jimaco-orangeHover text-white font-display font-bold uppercase text-xs py-3 px-4 rounded-xl shadow-md transition-all text-center cursor-pointer">
-        Simular Pago Exitoso
-      </button>
+    <!-- Loading Spinner (oculto inicialmente) -->
+    <div id="checkout-loading" class="hidden text-center py-12">
+      <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-r from-jimaco-primary to-jimaco-orange mb-6 animate-spin" style="animation: spin 2s linear infinite;">
+        <div class="w-16 h-16 rounded-full bg-white flex items-center justify-center">
+          <svg class="w-8 h-8 text-jimaco-primary animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+          </svg>
+        </div>
+      </div>
+      <h3 class="text-lg font-bold font-display text-gray-900 mb-2">Procesando Pago</h3>
+      <p class="text-sm text-gray-500">Validando tarjeta y procesando transacción...</p>
     </div>
   </div>
 </div>
@@ -207,6 +349,10 @@
 </div>
 
 <style>
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
   .ps-card { animation: psCardIn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
   @keyframes psCardIn { from { opacity: 0; transform: translateY(40px) scale(0.85); } to { opacity: 1; transform: none; } }
 
@@ -384,9 +530,45 @@
       });
     }
 
+    function renderCheckoutItems() {
+      const list = document.getElementById('checkout-items');
+      if (!list) return;
+      const cart = getCart();
+      let total = 0;
+      list.innerHTML = cart.map(item => {
+        const itemTotal = item.price * item.quantity;
+        total += itemTotal;
+        return `
+          <div class="flex items-center gap-3 p-2.5 rounded-xl border border-gray-100 bg-gray-50/60">
+            <div class="w-16 h-16 shrink-0 rounded-lg bg-white border border-gray-200 flex items-center justify-center p-1">
+              <img src="${item.image}" alt="${item.name}" class="w-full h-full object-contain" />
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="text-[10px] uppercase font-bold text-jimaco-primary tracking-wider truncate">${item.brand || 'JIMACO'}</div>
+              <div class="text-xs font-bold text-gray-900 leading-snug line-clamp-2">${item.name}</div>
+              <div class="mt-1.5 inline-flex items-center gap-1.5 bg-jimaco-orange text-white rounded-lg px-2.5 py-1 shadow-xs">
+                <span class="font-display font-extrabold text-base leading-none">${item.quantity}</span>
+                <span class="text-[11px] font-bold uppercase tracking-wider">${item.quantity === 1 ? 'unidad' : 'unidades'}</span>
+              </div>
+              <div class="text-[10px] text-gray-400 mt-1">${formatCOP(item.price)} c/u</div>
+            </div>
+            <div class="text-sm font-extrabold text-jimaco-primary font-display shrink-0">${formatCOP(itemTotal)}</div>
+          </div>`;
+      }).join('');
+      const base = Math.round(total / 1.19);
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = formatCOP(v); };
+      const units = cart.reduce((sum, item) => sum + item.quantity, 0);
+      const unitsEl = document.getElementById('checkout-units-total');
+      if (unitsEl) unitsEl.textContent = units + (units === 1 ? ' unidad' : ' unidades');
+      set('checkout-subtotal', base);
+      set('checkout-tax', total - base);
+      set('checkout-total', total);
+    }
+
     function updateUI() {
       updateCartBadge();
       renderCartItems();
+      renderCheckoutItems();
     }
 
     // API Global JimacoCart
@@ -456,30 +638,129 @@
       }
     };
 
-    // Sonido de éxito (acorde ascendente sintetizado, sin archivos de audio)
+    // Sonido de éxito épico - celebración explosiva
     function playSuccessSound() {
       try {
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (!Ctx) return;
         const ctx = new Ctx();
         const master = ctx.createGain();
-        master.gain.value = 0.22;
+        master.gain.value = 0.35;
         master.connect(ctx.destination);
-        [[523.25, 0], [659.25, 0.11], [783.99, 0.22], [1046.5, 0.36]].forEach(([freq, t]) => {
+
+        // PRIMER TIMBRAZO - nota grave profunda (dinero confirmado)
+        const bellLow = ctx.createOscillator();
+        const bellLowGain = ctx.createGain();
+        bellLow.type = 'sine';
+        bellLow.frequency.setValueAtTime(330, ctx.currentTime);
+        bellLow.frequency.exponentialRampToValueAtTime(220, ctx.currentTime + 0.8);
+        bellLowGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+        bellLowGain.gain.linearRampToValueAtTime(0.8, ctx.currentTime + 0.05);
+        bellLowGain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.85);
+        bellLow.connect(bellLowGain);
+        bellLowGain.connect(master);
+        bellLow.start(ctx.currentTime);
+        bellLow.stop(ctx.currentTime + 0.85);
+
+        // SEGUNDA NOTA - registro agudo brillante (celebración)
+        const bellMid = ctx.createOscillator();
+        const bellMidGain = ctx.createGain();
+        bellMid.type = 'sine';
+        bellMid.frequency.setValueAtTime(660, ctx.currentTime + 0.15);
+        bellMid.frequency.exponentialRampToValueAtTime(550, ctx.currentTime + 0.85);
+        bellMidGain.gain.setValueAtTime(0.0001, ctx.currentTime + 0.15);
+        bellMidGain.gain.linearRampToValueAtTime(0.6, ctx.currentTime + 0.2);
+        bellMidGain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.9);
+        bellMid.connect(bellMidGain);
+        bellMidGain.connect(master);
+        bellMid.start(ctx.currentTime + 0.15);
+        bellMid.stop(ctx.currentTime + 0.9);
+
+        // TERCERA NOTA - aguda cristalina (dinero!)
+        const bellHigh = ctx.createOscillator();
+        const bellHighGain = ctx.createGain();
+        bellHigh.type = 'sine';
+        bellHigh.frequency.setValueAtTime(1320, ctx.currentTime + 0.35);
+        bellHigh.frequency.exponentialRampToValueAtTime(1100, ctx.currentTime + 1.0);
+        bellHighGain.gain.setValueAtTime(0.0001, ctx.currentTime + 0.35);
+        bellHighGain.gain.linearRampToValueAtTime(0.7, ctx.currentTime + 0.4);
+        bellHighGain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.05);
+        bellHigh.connect(bellHighGain);
+        bellHighGain.connect(master);
+        bellHigh.start(ctx.currentTime + 0.35);
+        bellHigh.stop(ctx.currentTime + 1.05);
+
+        // Reverb/cola de sonido - notas resonantes adicionales
+        const resonance = [
+          [440, 0.5, 1.2],   // La (resonancia 1)
+          [880, 0.6, 1.1],   // La agudo (resonancia 2)
+        ];
+
+        resonance.forEach(([freq, delay, duration]) => {
           const osc = ctx.createOscillator();
           const g = ctx.createGain();
-          osc.type = 'triangle';
+          osc.type = 'sine';
           osc.frequency.value = freq;
-          const start = ctx.currentTime + t;
+          const start = ctx.currentTime + delay;
           g.gain.setValueAtTime(0.0001, start);
-          g.gain.exponentialRampToValueAtTime(1, start + 0.02);
-          g.gain.exponentialRampToValueAtTime(0.0001, start + 0.7);
+          g.gain.linearRampToValueAtTime(0.3, start + 0.05);
+          g.gain.exponentialRampToValueAtTime(0.0001, start + duration);
           osc.connect(g);
           g.connect(master);
           osc.start(start);
-          osc.stop(start + 0.75);
+          osc.stop(start + duration);
         });
-        setTimeout(() => ctx.close(), 1600);
+
+        setTimeout(() => ctx.close(), 1800);
+      } catch (e) {}
+    }
+
+    // Sonido de carga futurista - sweep suave y moderno
+    function playLoadingSound() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        const master = ctx.createGain();
+        master.gain.value = 0.2;
+        master.connect(ctx.destination);
+
+        // Pad grave de fondo (tono de soporte futurista)
+        const pad = ctx.createOscillator();
+        const padGain = ctx.createGain();
+        pad.type = 'sine';
+        pad.frequency.value = 120;
+        padGain.gain.setValueAtTime(0, ctx.currentTime);
+        padGain.gain.linearRampToValueAtTime(0.15, ctx.currentTime + 0.3);
+        padGain.gain.linearRampToValueAtTime(0.15, ctx.currentTime + 2.2);
+        padGain.gain.linearRampToValueAtTime(0, ctx.currentTime + 2.5);
+        pad.connect(padGain);
+        padGain.connect(master);
+        pad.start(ctx.currentTime);
+        pad.stop(ctx.currentTime + 2.5);
+
+        // 3 sweeps ascendentes suaves (procesando)
+        for (let sweep = 0; sweep < 3; sweep++) {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          const start = ctx.currentTime + sweep * 0.75;
+
+          // Frecuencia sube suavemente de 500 a 1200 Hz
+          osc.frequency.setValueAtTime(500, start);
+          osc.frequency.exponentialRampToValueAtTime(1200, start + 0.6);
+
+          g.gain.setValueAtTime(0.0001, start);
+          g.gain.linearRampToValueAtTime(0.4, start + 0.1);
+          g.gain.linearRampToValueAtTime(0.0001, start + 0.65);
+
+          osc.connect(g);
+          g.connect(master);
+          osc.start(start);
+          osc.stop(start + 0.65);
+        }
+
+        setTimeout(() => ctx.close(), 2700);
       } catch (e) {}
     }
 
@@ -572,13 +853,98 @@
       const closeCheckoutModal = document.getElementById('close-checkout-modal');
       const modalTotalAmount = document.getElementById('modal-total-amount');
 
-      if (checkoutBtn && checkoutModal) {
+      const payBtn = document.getElementById('btn-pay-now');
+      const checkoutScreen = document.getElementById('checkout-screen');
+
+      function openCheckoutScreen() {
+        if (!checkoutScreen) return;
+        renderCheckoutItems();
+        checkoutScreen.classList.remove('hidden');
+        checkoutScreen.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+      }
+      function closeCheckoutScreen() {
+        if (!checkoutScreen) return;
+        checkoutScreen.classList.add('hidden');
+        checkoutScreen.classList.remove('flex');
+        document.body.style.overflow = '';
+      }
+
+      if (checkoutBtn) {
         checkoutBtn.addEventListener('click', () => {
+          if (getCart().length === 0) return;
+          window.JimacoCart.closeCart();
+          openCheckoutScreen();
+        });
+      }
+      const backBtn = document.getElementById('checkout-back-btn');
+      if (backBtn) backBtn.addEventListener('click', () => { closeCheckoutScreen(); window.JimacoCart.openCart(); });
+      const closeScreenBtn = document.getElementById('checkout-close-btn');
+      if (closeScreenBtn) closeScreenBtn.addEventListener('click', closeCheckoutScreen);
+
+      if (payBtn && checkoutModal) {
+        payBtn.addEventListener('click', async () => {
           const cart = getCart();
+          if (cart.length === 0) {
+            alert('Tu carrito está vacío');
+            return;
+          }
+          if (!validateCustomerForm()) {
+            alert('Completa todos los datos y acepta los términos para continuar');
+            return;
+          }
+
+          const customerData = {
+            address: document.getElementById('form-address')?.value,
+            email: document.getElementById('form-email')?.value,
+            docType: document.getElementById('form-doc-type')?.value,
+            docNumber: document.getElementById('form-doc-number')?.value,
+            phone: document.getElementById('form-phone')?.value,
+            name: document.getElementById('form-name')?.value,
+            secondName: document.getElementById('form-second-name')?.value || '',
+            surname: document.getElementById('form-surname')?.value || '',
+            secondSurname: document.getElementById('form-second-surname')?.value || ''
+          };
+          window.JimacoCart.customerData = customerData;
+
           const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+          // Mostrar modal con spinner y enviar a Wompi
           if (modalTotalAmount) modalTotalAmount.textContent = formatCOP(total);
           checkoutModal.classList.remove('hidden');
           checkoutModal.classList.add('flex');
+
+          // Mostrar spinner
+          const checkoutContent = document.getElementById('checkout-content');
+          const checkoutLoading = document.getElementById('checkout-loading');
+          if (checkoutContent) checkoutContent.classList.add('hidden');
+          if (checkoutLoading) checkoutLoading.classList.remove('hidden');
+
+          try {
+            const response = await fetch('/api/wompi-checkout.php', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                items: cart.map((i) => ({ id: i.id, quantity: i.quantity })),
+                customer: customerData
+              })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.checkoutUrl) {
+              throw new Error(data.error || 'Error al procesar pago');
+            }
+
+            // Redirigir a Wompi Checkout
+            window.location.href = data.checkoutUrl;
+
+          } catch (error) {
+            console.error('Checkout error:', error);
+            if (checkoutContent) checkoutContent.classList.remove('hidden');
+            if (checkoutLoading) checkoutLoading.classList.add('hidden');
+            alert('Error al procesar el pago. Intenta nuevamente.');
+          }
         });
       }
 
@@ -609,15 +975,114 @@
       const modalQuoteBtn = document.getElementById('btn-modal-quote-wa');
       if (modalQuoteBtn) modalQuoteBtn.addEventListener('click', sendWhatsAppQuote);
 
+      // VALIDACIÓN Y GESTIÓN DEL FORMULARIO DE CLIENTE
+      const docTypeSelect = document.getElementById('form-doc-type');
+      const labelName = document.getElementById('label-name');
+      const formNameGroup = document.getElementById('form-name-section');
+      const formSecondNameGroup = document.getElementById('form-second-name-group');
+      const formSurnameGroup = document.getElementById('form-surname-group');
+      const formSecondSurnameGroup = document.getElementById('form-second-surname-group');
+
+      // Función para validar formulario
+      function validateCustomerForm() {
+        const address = document.getElementById('form-address')?.value.trim();
+        const email = document.getElementById('form-email')?.value.trim();
+        const docType = document.getElementById('form-doc-type')?.value;
+        const docNumber = document.getElementById('form-doc-number')?.value.trim();
+        const phone = document.getElementById('form-phone')?.value.trim();
+        const terms = document.getElementById('form-terms')?.checked;
+        const privacy = document.getElementById('form-privacy')?.checked;
+        const dataTreatment = document.getElementById('form-data-treatment')?.checked;
+
+        let name = '';
+        if (docType === 'nit') {
+          name = document.getElementById('form-name')?.value.trim();
+        } else {
+          const firstName = document.getElementById('form-name')?.value.trim();
+          const surname = document.getElementById('form-surname')?.value.trim();
+          name = (firstName && surname) ? firstName + ' ' + surname : '';
+        }
+
+        const isValid = address && email && docType && docNumber && name && phone && terms && privacy && dataTreatment;
+
+        if (payBtn) {
+          if (isValid) {
+            payBtn.disabled = false;
+            payBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+          } else {
+            payBtn.disabled = true;
+            payBtn.classList.add('opacity-50', 'cursor-not-allowed');
+          }
+        }
+
+        return isValid;
+      }
+
+      // Cambiar label cuando selecciona NIT
+      if (docTypeSelect) {
+        docTypeSelect.addEventListener('change', () => {
+          const isNIT = docTypeSelect.value === 'nit';
+
+          const labelDoc = document.getElementById('label-doc-number');
+          const docNumberInput = document.getElementById('form-doc-number');
+          if (labelDoc) labelDoc.textContent = isNIT ? 'NIT de la empresa *' : 'Número de Documento *';
+          if (docNumberInput) docNumberInput.placeholder = isNIT ? '900123456-7' : '1234567890';
+
+          if (isNIT) {
+            // Mostrar solo "Razón Social"
+            if (labelName) labelName.textContent = 'Razón Social *';
+            if (formSecondNameGroup) formSecondNameGroup.classList.add('hidden');
+            if (formSurnameGroup) formSurnameGroup.classList.add('hidden');
+            if (formSecondSurnameGroup) formSecondSurnameGroup.classList.add('hidden');
+          } else {
+            // Mostrar campos de nombre desglosado
+            if (labelName) labelName.textContent = 'Nombre *';
+            if (formSecondNameGroup) formSecondNameGroup.classList.remove('hidden');
+            if (formSurnameGroup) formSurnameGroup.classList.remove('hidden');
+            if (formSecondSurnameGroup) formSecondSurnameGroup.classList.remove('hidden');
+          }
+
+          validateCustomerForm();
+        });
+      }
+
+      // Event listeners para validación en tiempo real
+      ['form-address', 'form-email', 'form-doc-type', 'form-doc-number', 'form-name', 'form-second-name', 'form-surname', 'form-second-surname', 'form-phone', 'form-terms', 'form-privacy', 'form-data-treatment'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('change', validateCustomerForm);
+          el.addEventListener('input', validateCustomerForm);
+        }
+      });
+      validateCustomerForm();
+
+
       const modalTestSuccessBtn = document.getElementById('btn-modal-test-success');
       if (modalTestSuccessBtn) {
         modalTestSuccessBtn.addEventListener('click', () => {
-          const paid = getCart().reduce((sum, item) => sum + (item.price * item.quantity), 0);
-          checkoutModal.classList.add('hidden');
-          checkoutModal.classList.remove('flex');
-          window.JimacoCart.clearCart();
-          window.JimacoCart.closeCart();
-          showPaymentSuccess(paid);
+          // Mostrar loading spinner
+          const content = document.getElementById('checkout-content');
+          const loading = document.getElementById('checkout-loading');
+          if (content) content.classList.add('hidden');
+          if (loading) loading.classList.remove('hidden');
+
+          // Reproducir sonido de carga
+          playLoadingSound();
+
+          // Simular procesamiento (2.5 segundos)
+          setTimeout(() => {
+            const paid = getCart().reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            checkoutModal.classList.add('hidden');
+            checkoutModal.classList.remove('flex');
+            window.JimacoCart.clearCart();
+            window.JimacoCart.closeCart();
+            closeCheckoutScreen();
+            showPaymentSuccess(paid);
+
+            // Restaurar contenido del modal para próxima vez
+            if (content) content.classList.remove('hidden');
+            if (loading) loading.classList.add('hidden');
+          }, 2500);
         });
       }
     });

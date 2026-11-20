@@ -12,6 +12,10 @@ dist/
 .env.*
 !.env.example
 
+# Secretos de Wompi (solo existen en el servidor)
+public/api/wompi-config.php
+.dev-orders/
+
 # Temporary and packaging files
 *.zip
 *.log

@@ -1,0 +1,57 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Resultado de Pago | JIMACO">
+  <div class="min-h-[70vh] bg-gradient-to-b from-gray-50 to-white flex items-center justify-center px-4 py-16">
+    <div class="max-w-md w-full text-center">
+      <div id="icon" class="w-20 h-20 mx-auto mb-6 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 text-4xl font-bold">…</div>
+      <h1 id="title" class="font-display font-extrabold text-3xl text-jimaco-dark mb-3">Verificando tu pago</h1>
+      <p id="message" class="text-gray-600 mb-2">Un momento, estamos confirmando tu transacción con Wompi.</p>
+      <p id="ref" class="text-sm text-gray-500 mb-8"></p>
+      <div id="actions" class="space-y-3"></div>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  const params = new URLSearchParams(location.search);
+  const id = params.get('id');
+  const $ = (s: string) => document.getElementById(s)!;
+
+  const btn = (href: string, label: string, primary: boolean) =>
+    `<a href="${href}" class="block ${primary ? 'bg-jimaco-primary hover:bg-jimaco-primaryDark text-white' : 'border-2 border-jimaco-primary text-jimaco-primary hover:bg-emerald-50'} font-display font-bold uppercase text-sm py-3 px-6 rounded-xl transition-all">${label}</a>`;
+
+  function render(status: string, reference: string) {
+    $('ref').innerHTML = reference ? `Referencia: <span class="font-mono font-bold text-gray-700">${reference}</span>` : '';
+    const icon = $('icon');
+    if (status === 'APPROVED') {
+      icon.className = 'w-20 h-20 mx-auto mb-6 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 text-4xl font-bold';
+      icon.textContent = '✓';
+      $('title').textContent = '¡Pago exitoso!';
+      $('message').textContent = 'Tu pedido fue confirmado. Un asesor de JIMACO se comunicará contigo para coordinar la entrega.';
+      $('actions').innerHTML = btn('/tienda', 'Seguir comprando', true) + btn('/', 'Volver al inicio', false);
+      try { localStorage.removeItem('jimaco_cart_items_v1'); } catch {}
+    } else if (status === 'PENDING') {
+      $('title').textContent = 'Pago en proceso';
+      $('message').textContent = 'Tu banco aún está confirmando la transacción. Te avisaremos cuando se apruebe.';
+      $('actions').innerHTML = btn('/', 'Volver al inicio', false);
+    } else {
+      icon.className = 'w-20 h-20 mx-auto mb-6 rounded-full bg-red-100 flex items-center justify-center text-red-600 text-4xl font-bold';
+      icon.textContent = '✕';
+      $('title').textContent = 'El pago no se completó';
+      $('message').textContent = 'La transacción fue rechazada o cancelada. Tu carrito sigue guardado para que intentes de nuevo.';
+      $('actions').innerHTML = btn('/tienda', 'Volver a la tienda', true) +
+        btn('https://wa.me/573123503397?text=Hola%20JIMACO,%20tuve%20un%20problema%20con%20mi%20pago', 'Escribir por WhatsApp', false);
+    }
+  }
+
+  if (!id) {
+    render('ERROR', '');
+  } else {
+    fetch(`https://production.wompi.co/v1/transactions/${encodeURIComponent(id)}`)
+      .then((r) => r.json())
+      .then((j) => render(j.data?.status ?? 'ERROR', j.data?.reference ?? ''))
+      .catch(() => render('ERROR', ''));
+  }
+</script>

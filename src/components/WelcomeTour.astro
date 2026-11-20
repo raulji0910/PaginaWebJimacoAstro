@@ -1,0 +1,160 @@
+<script>
+  const SEEN_KEY = 'jimaco_tour_seen_v1';
+  const STATE_KEY = 'jimaco_tour_step_v1';
+
+  type Step = { path: string; selector: string; title: string; text: string };
+
+  const steps: Step[] = [
+    { path: '/', selector: '#mobile-menu-btn', title: 'Menú principal', text: 'Desde aquí llegas a todas las secciones del sitio. Ahora te llevamos a conocerlas.' },
+    { path: '/sobre-jimaco', selector: 'h1', title: 'Sobre JIMACO', text: 'Conoce nuestra historia, propósito, visión y valores. Desde 2013 engranando futuro juntos.' },
+    { path: '/catalogo', selector: '#search-input', title: 'Suministros', text: 'Explora el catálogo por grupos: energía solar, construcción y protección personal. Busca por nombre o referencia y pide información o cotización.' },
+    { path: '/ponte-en-contacto', selector: 'h1', title: 'Ponte en contacto', text: 'Escríbenos o llámanos: una de nuestras asesoras te ayuda con tu proyecto.' },
+    { path: '/tienda', selector: '#search-input', title: 'Bienvenido a la tienda', text: 'Aquí compras en línea. Primero busca el producto que necesitas por nombre, referencia o aplicación.' },
+    { path: '/tienda', selector: '.product-card .add-to-cart-btn', title: 'Agrega al carrito', text: 'Elige la cantidad y pulsa este botón para sumar el producto a tu pedido.' },
+    { path: '/tienda', selector: '.trigger-open-cart', title: 'Tu carrito', text: 'Aquí ves tus productos. Ajusta cantidades, pulsa "Continuar al pago", llena tus datos y paga en línea. ¡Listo!' },
+  ];
+
+  const norm = (p: string) => (p.length > 1 ? p.replace(/\/$/, '') : p);
+  const here = () => norm(location.pathname);
+
+  const seen = () => { try { return localStorage.getItem(SEEN_KEY) === '1'; } catch { return false; } };
+  const markSeen = () => { try { localStorage.setItem(SEEN_KEY, '1'); } catch {} };
+  const getState = (): number | null => {
+    try { const v = sessionStorage.getItem(STATE_KEY); return v === null ? null : parseInt(v, 10); } catch { return null; }
+  };
+  const setState = (i: number | null) => {
+    try { i === null ? sessionStorage.removeItem(STATE_KEY) : sessionStorage.setItem(STATE_KEY, String(i)); } catch {}
+  };
+
+  function isVisible(el: Element | null): el is HTMLElement {
+    if (!el) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  }
+  function el(html: string) {
+    const t = document.createElement('div');
+    t.innerHTML = html.trim();
+    return t.firstElementChild as HTMLElement;
+  }
+
+  let spot: HTMLElement | null = null;
+  let tip: HTMLElement | null = null;
+  let current = -1;
+
+  function cleanup() {
+    spot?.remove(); tip?.remove();
+    spot = tip = null;
+    window.removeEventListener('resize', reposition);
+    window.removeEventListener('scroll', reposition);
+  }
+  function finish() {
+    markSeen();
+    setState(null);
+    document.getElementById('tour-welcome')?.remove();
+    cleanup();
+  }
+
+  function reposition() {
+    if (current < 0 || !spot || !tip) return;
+    const target = document.querySelector(steps[current].selector);
+    if (!isVisible(target)) return;
+    const r = target.getBoundingClientRect();
+    const pad = 6;
+    spot.style.top = `${r.top - pad}px`;
+    spot.style.left = `${r.left - pad}px`;
+    spot.style.width = `${r.width + pad * 2}px`;
+    spot.style.height = `${r.height + pad * 2}px`;
+
+    const tw = Math.min(320, window.innerWidth - 24);
+    tip.style.width = `${tw}px`;
+    let left = r.left + r.width / 2 - tw / 2;
+    left = Math.max(12, Math.min(left, window.innerWidth - tw - 12));
+    tip.style.left = `${left}px`;
+    const below = r.bottom + 14;
+    const tipH = tip.offsetHeight;
+    tip.style.top = below + tipH < window.innerHeight ? `${below}px` : `${Math.max(12, r.top - tipH - 14)}px`;
+  }
+
+  function goTo(i: number) {
+    if (i >= steps.length) return finish();
+    setState(i);
+    if (norm(steps[i].path) !== here()) {
+      cleanup();
+      location.href = steps[i].path;
+      return;
+    }
+    show(i);
+  }
+
+  function show(i: number) {
+    const s = steps[i];
+    const target = document.querySelector(s.selector);
+    if (!isVisible(target)) return goTo(i + 1);
+
+    current = i;
+    if (!spot || !tip) {
+      spot = el(`<div class="fixed z-[10001] rounded-xl pointer-events-none transition-all duration-300" style="box-shadow:0 0 0 9999px rgba(0,0,0,.6),0 0 0 3px #FF6A1C"></div>`);
+      tip = el(`<div class="fixed z-[10002] bg-white rounded-xl shadow-2xl p-4" role="dialog" aria-live="polite"></div>`);
+      document.body.append(spot, tip);
+      tip.addEventListener('click', (e) => {
+        const act = (e.target as HTMLElement).closest('[data-act]')?.getAttribute('data-act');
+        if (act === 'skip') finish();
+        if (act === 'next') goTo(current + 1);
+      });
+      window.addEventListener('resize', reposition);
+      window.addEventListener('scroll', reposition, { passive: true });
+    }
+
+    target.scrollIntoView({ block: 'center', behavior: 'instant' as ScrollBehavior });
+
+    const last = i === steps.length - 1;
+    const nextPageHint = !last && norm(steps[i + 1].path) !== here();
+    tip.innerHTML = `
+      <p class="text-[10px] font-bold uppercase tracking-wider text-[#FF6A1C] mb-1">Paso ${i + 1} de ${steps.length}</p>
+      <h3 class="font-display font-extrabold text-lg text-[#0B1E02] mb-1">${s.title}</h3>
+      <p class="text-sm text-gray-600 mb-4">${s.text}</p>
+      <div class="flex items-center justify-between">
+        <button type="button" data-act="skip" class="text-xs font-bold text-gray-500 hover:text-gray-800 cursor-pointer">Saltar recorrido</button>
+        <button type="button" data-act="next" class="bg-[#1C6521] hover:bg-[#15591C] text-white font-bold text-sm py-2 px-5 rounded-lg cursor-pointer">${last ? 'Entendido' : nextPageHint ? 'Siguiente página →' : 'Siguiente'}</button>
+      </div>`;
+    reposition();
+  }
+
+  function welcome() {
+    const overlay = el(`
+      <div id="tour-welcome" class="fixed inset-0 z-[10000] flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-labelledby="tour-welcome-title">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-7 text-center">
+          <div class="w-14 h-14 mx-auto mb-4 rounded-full bg-[#1C6521] flex items-center justify-center">
+            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
+          </div>
+          <h2 id="tour-welcome-title" class="font-display font-extrabold text-2xl text-[#0B1E02] mb-2">Aprende a navegar por la página web JIMACO</h2>
+          <p class="text-sm text-gray-600 mb-6">Te llevamos de la mano por Sobre JIMACO, Suministros, Contacto y la Tienda, donde te enseñamos a comprar.</p>
+          <div class="flex flex-col sm:flex-row gap-3 justify-center">
+            <button id="tour-start" type="button" class="bg-[#FF6A1C] hover:bg-[#FF7A2F] text-white font-display font-extrabold uppercase tracking-wider text-sm py-3 px-6 rounded-xl cursor-pointer">Comenzar recorrido</button>
+            <button id="tour-skip" type="button" class="text-gray-600 hover:text-gray-900 font-bold text-sm py-3 px-6 rounded-xl cursor-pointer">Ahora no</button>
+          </div>
+        </div>
+      </div>`);
+    document.body.appendChild(overlay);
+    overlay.querySelector('#tour-skip')!.addEventListener('click', finish);
+    overlay.querySelector('#tour-start')!.addEventListener('click', () => {
+      overlay.remove();
+      goTo(0);
+    });
+  }
+
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      if (new URLSearchParams(location.search).has('tour')) {
+        try { localStorage.removeItem(SEEN_KEY); } catch {}
+        setState(null);
+      }
+      const state = getState();
+      if (state !== null) {
+        if (state < steps.length && norm(steps[state].path) === here()) show(state);
+      } else if (!seen()) {
+        welcome();
+      }
+    }, 600);
+  });
+</script>
