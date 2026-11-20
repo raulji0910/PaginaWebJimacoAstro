@@ -49,7 +49,7 @@ export const PRODUCTS: StoreProduct[] = [
   {
     id: 'placa-de-proteccion-pe-hd',
     sku: 'PJ-CAT-002',
-    name: 'Placa de Protección y Señalización JIMACO',
+    name: 'Placa de Protección',
     brand: 'JIMACO',
     category: 'construccion',
     categoryName: 'Construcción',
