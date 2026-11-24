@@ -1,8 +1,29 @@
 ---
 const gallery = [
-  { img: '/images/proyectos/granja-solar.jpg', alt: 'Parque de Energía Solar Fotovoltaica' },
-  { img: '/images/secciones/trabajadores-en-construccion.jpg', alt: 'Ingenieros y Operarios en Obra Civil' },
-  { img: '/images/productos/tuberia-metalica-galvanizada.jpg', alt: 'Suministro de Tubería Metálica Galvanizada' }
+  {
+    img: '/images/proyectos/granja-solar.jpg',
+    alt: 'Parque de Energía Solar Fotovoltaica',
+    label: 'Experiencia en proyectos solares',
+    title: 'Energía solar fotovoltaica',
+    text: 'Suministramos materiales eléctricos y de conexión para parques y proyectos solares, con asesoría técnica y cumplimiento en cada entrega.',
+    points: ['Conectores, cables y canalización', 'Aliados como Prysmian', 'Soporte técnico para tu proyecto']
+  },
+  {
+    img: '/images/secciones/trabajadores-en-construccion.jpg',
+    alt: 'Ingenieros y Operarios en Obra Civil',
+    label: 'Experiencia en EPP',
+    title: 'Protección para tu equipo en obra',
+    text: 'Equipos de Protección Personal para que cada operario trabaje con más seguridad, desde cascos y chalecos hasta guantes y calzado.',
+    points: ['Dotación para obra e industria', 'Productos de marcas reconocidas', 'Asesoría según tu tipo de trabajo']
+  },
+  {
+    img: '/images/productos/tuberia-metalica-galvanizada.jpg',
+    alt: 'Suministro de Tubería Metálica Galvanizada',
+    label: 'Experiencia en construcciones',
+    title: 'Suministros para construcción',
+    text: 'Tubería, materiales eléctricos y ferretería industrial para obras civiles e industriales, con despacho oportuno y respaldo técnico.',
+    points: ['Tubería metálica galvanizada y PVC', 'Marcas aliadas como Pavco', 'Cotización y despacho ágil']
+  }
 ];
 ---
 
@@ -10,15 +31,104 @@ const gallery = [
   <div class="max-w-[1440px] mx-auto px-4 sm:px-8">
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
       {gallery.map((item) => (
-        <div class="rounded-2xl overflow-hidden shadow-md hover:shadow-2xl border border-gray-100 bg-gray-100 group transition-all duration-500 transform hover:-translate-y-1.5">
-          <img
-            src={item.img}
-            alt={item.alt}
-            class="w-full h-64 sm:h-80 lg:h-96 object-cover object-center group-hover:scale-106 transition-transform duration-700"
-            loading="lazy"
-          />
+        <div class="gal-card gal-flip h-[360px] sm:h-80 lg:h-96">
+          <div class="gal-inner">
+            <!-- Frente -->
+            <div class="gal-face gal-front">
+              <img src={item.img} alt={item.alt} class="w-full h-full object-cover object-center" loading="lazy" />
+              <button type="button" class="gal-open absolute inset-0 w-full h-full cursor-pointer group" aria-label={`Pulsa para ver: ${item.label}`}>
+                <span class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/50 to-transparent pointer-events-none"></span>
+                <span class="absolute bottom-4 left-1/2 -translate-x-1/2 inline-flex items-center gap-2 bg-white/95 text-[#0B1E02] font-display font-extrabold uppercase tracking-wider text-[11px] px-4 py-2 rounded-full shadow-lg group-hover:bg-[#FF6A1C] group-hover:text-white transition-colors whitespace-nowrap">
+                  <span class="relative flex h-2.5 w-2.5">
+                    <span class="gal-ping absolute inline-flex h-full w-full rounded-full bg-[#FF6A1C] opacity-70"></span>
+                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#FF6A1C] group-hover:bg-white"></span>
+                  </span>
+                  Pulsa
+                </span>
+              </button>
+            </div>
+
+            <!-- Reverso -->
+            <div class="gal-face gal-back bg-gradient-to-br from-[#0B1E02] to-[#0F4A1C] text-white" inert>
+              <div class="absolute inset-0 opacity-15 bg-[radial-gradient(#7BBE6F_1px,transparent_1px)] [background-size:18px_18px] pointer-events-none"></div>
+              <div class="relative h-full overflow-y-auto p-5 flex flex-col justify-between gap-3">
+                <div class="space-y-2">
+                  <span class="text-[11px] font-extrabold uppercase tracking-widest text-[#FF6A1C] font-display">{item.label}</span>
+                  <h3 class="font-display text-lg font-extrabold leading-tight">{item.title}</h3>
+                  <p class="text-[13px] text-emerald-100/90 leading-relaxed">{item.text}</p>
+                  <ul class="space-y-1 text-[13px]">
+                    {item.points.map((p) => (
+                      <li class="flex gap-2"><span class="text-[#88D67C] font-bold">✓</span><span>{p}</span></li>
+                    ))}
+                  </ul>
+                </div>
+                <button type="button" class="gal-close self-start inline-flex items-center gap-2 text-xs font-display font-extrabold uppercase tracking-wider text-white/90 hover:text-[#FF6A1C] cursor-pointer">
+                  <span>←</span> Volver a la foto
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       ))}
     </div>
   </div>
 </section>
+
+<style>
+  .gal-card { perspective: 1400px; position: relative; transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
+  .gal-front img { transition: transform .7s ease; }
+  .gal-face { transition: box-shadow .45s ease; }
+  @media (hover: hover) {
+    .gal-card:hover { transform: scale(1.025); z-index: 10; }
+    .gal-card:hover .gal-face { box-shadow: 0 30px 50px -12px rgba(0, 0, 0, .4); }
+    .gal-card:hover .gal-front img { transform: scale(1.04); }
+  }
+  .gal-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform .8s cubic-bezier(.2, .8, .2, 1);
+  }
+  .gal-card.is-flipped .gal-inner { transform: rotateY(180deg); }
+  .gal-face {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: 1rem;
+    box-shadow: 0 10px 25px -8px rgba(0, 0, 0, .25);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .gal-back { transform: rotateY(180deg); }
+  .gal-ping { animation: galPing 1.6s cubic-bezier(0, 0, .2, 1) infinite; }
+  @keyframes galPing { 75%, 100% { transform: scale(2.4); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .gal-inner { transition-duration: .01s; }
+    .gal-card:hover, .gal-card:hover .gal-front img { transform: none; }
+    .gal-ping { animation: none; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.gal-flip').forEach((card) => {
+    const front = card.querySelector<HTMLElement>('.gal-front');
+    const back = card.querySelector<HTMLElement>('.gal-back');
+    const openBtn = card.querySelector<HTMLElement>('.gal-open');
+    const closeBtn = card.querySelector<HTMLElement>('.gal-close');
+    if (!front || !back) return;
+
+    const setFlipped = (flipped: boolean) => {
+      card.classList.toggle('is-flipped', flipped);
+      front.inert = flipped;
+      back.inert = !flipped;
+      (flipped ? closeBtn : openBtn)?.focus({ preventScroll: true });
+    };
+
+    openBtn?.addEventListener('click', () => setFlipped(true));
+    closeBtn?.addEventListener('click', () => setFlipped(false));
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && card.classList.contains('is-flipped')) setFlipped(false);
+    });
+  });
+</script>
