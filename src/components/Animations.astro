@@ -1,0 +1,311 @@
+---
+// Sistema global de animaciones: revelado al hacer scroll, contadores numéricos,
+// header, menú lateral, tienda, carrito y checkout. Respeta "reducir movimiento".
+---
+
+<style is:global>
+  /* ---------- Keyframes ---------- */
+  @keyframes jmFadeUp { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+  @keyframes jmFadeLeft { from { opacity: 0; transform: translateX(-32px); } to { opacity: 1; transform: none; } }
+  @keyframes jmFadeRight { from { opacity: 0; transform: translateX(32px); } to { opacity: 1; transform: none; } }
+  @keyframes jmFade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes jmZoom { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+  @keyframes jmPop { 0% { opacity: 0; transform: scale(.9) translateY(10px); } 60% { opacity: 1; transform: scale(1.02); } 100% { opacity: 1; transform: none; } }
+  @keyframes jmDrop { from { opacity: 0; transform: translateY(-100%); } to { opacity: 1; transform: none; } }
+  @keyframes jmDropdown { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+  @keyframes jmBump { 0% { transform: scale(1); } 30% { transform: scale(1.45); } 55% { transform: scale(.88); } 100% { transform: scale(1); } }
+  @keyframes jmWiggle { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-12deg); } 40% { transform: rotate(10deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(4deg); } }
+  @keyframes jmNumPop { 0% { transform: scale(1); } 40% { transform: scale(1.12); color: #F26B1D; } 100% { transform: scale(1); } }
+  @keyframes jmRipple { from { transform: translate(-50%, -50%) scale(0); opacity: .45; } to { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
+  @keyframes jmShine { 0% { left: -60%; } 60%, 100% { left: 130%; } }
+  @keyframes jmWaPulse { 0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, .55), 0 20px 25px -5px rgba(0,0,0,.25); } 70% { box-shadow: 0 0 0 18px rgba(37, 211, 102, 0), 0 20px 25px -5px rgba(0,0,0,.25); } 100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0), 0 20px 25px -5px rgba(0,0,0,.25); } }
+  @keyframes jmSlideItem { from { opacity: 0; transform: translateX(26px); } to { opacity: 1; transform: none; } }
+
+  /* Usada por modales y dropdowns existentes */
+  .animate-fadeIn { animation: jmDropdown .28s cubic-bezier(.2, .8, .2, 1) both; }
+
+  /* ---------- Revelado al hacer scroll ---------- */
+  .anim-on [data-scroll-animate]:not(.jm-revealed),
+  .anim-on .jm-reveal:not(.jm-revealed) { opacity: 0; }
+
+  .anim-on .jm-in-up { animation: jmFadeUp .8s cubic-bezier(.2, .8, .2, 1) both; }
+  .anim-on .jm-in-left { animation: jmFadeLeft .8s cubic-bezier(.2, .8, .2, 1) both; }
+  .anim-on .jm-in-right { animation: jmFadeRight .8s cubic-bezier(.2, .8, .2, 1) both; }
+  .anim-on .jm-in-fade { animation: jmFade .9s ease-out both; }
+  .anim-on .jm-in-zoom { animation: jmZoom .7s cubic-bezier(.2, .8, .2, 1) both; }
+  .anim-on .jm-in-pop { animation: jmPop .55s cubic-bezier(.2, .8, .2, 1) both; }
+
+  [data-count] { font-variant-numeric: tabular-nums; }
+
+  /* ---------- Header ---------- */
+  /* Ojo: sin backdrop-filter ni transform persistente en el header,
+     porque el menú lateral (position: fixed) vive dentro y quedaría recortado. */
+  .anim-on #site-header { animation: jmDrop .6s cubic-bezier(.2, .8, .2, 1) backwards; }
+  #site-header { transition: box-shadow .3s ease, background-color .3s ease; }
+  #site-header.is-scrolled { background-color: rgba(255, 255, 255, .98); box-shadow: 0 10px 30px -12px rgba(11, 30, 2, .25); }
+  #site-header .jm-logo { transition: transform .35s cubic-bezier(.2, .8, .2, 1); transform-origin: left center; }
+  #site-header.is-scrolled .jm-logo { transform: scale(.9); }
+
+  .nav-link { position: relative; }
+  .nav-link::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: 2px; height: 2px; border-radius: 2px; background: #F26B1D; transform: scaleX(0); transform-origin: left; transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
+  .group:hover > .nav-link::after, .nav-link:focus-visible::after { transform: scaleX(1); }
+
+  .jm-dropdown-item { transition: padding-left .2s ease, background-color .2s ease, color .2s ease; }
+  .jm-dropdown-item:hover { padding-left: 1.6rem; }
+
+  .hamburger span { transition: width .25s ease, transform .25s ease; }
+  .hamburger:hover span:nth-child(2) { width: .75rem; transform: translateX(.25rem); }
+  .hamburger:hover span:nth-child(3) { width: .9rem; transform: translateX(-.15rem); }
+
+  .cart-count-badge.jm-bump { animation: jmBump .5s cubic-bezier(.3, .7, .4, 1.4); }
+  .trigger-open-cart.jm-wiggle svg { animation: jmWiggle .6s ease; }
+
+  /* ---------- Menú lateral ---------- */
+  .anim-on #mobile-menu .menu-stagger > * { opacity: 0; transform: translateX(24px); transition: opacity .3s ease, transform .4s cubic-bezier(.2, .8, .2, 1); }
+  .anim-on #mobile-menu.menu-open .menu-stagger > * { opacity: 1; transform: none; transition-delay: calc(min(var(--i, 0), 16) * 35ms + 120ms); }
+  #mobile-menu .menu-stagger a:not(.bg-jimaco-orange) { transition: color .2s ease, padding-left .2s ease; }
+  #mobile-menu .menu-stagger a:not(.bg-jimaco-orange):hover { padding-left: 1.5rem; }
+
+  /* ---------- Botones: brillo y ripple ---------- */
+  :where(a, button).bg-jimaco-orange:not(.absolute):not(.fixed) { position: relative; overflow: hidden; }
+  :where(a, button).bg-jimaco-orange:not(.absolute):not(.fixed)::before { content: ''; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .35), transparent); transform: skewX(-20deg); pointer-events: none; opacity: 0; }
+  :where(a, button).bg-jimaco-orange:not(.absolute):not(.fixed):hover::before { opacity: 1; animation: jmShine .9s ease; }
+  #btn-pay-now::before { opacity: 1 !important; animation: jmShine 2.8s ease-in-out infinite !important; }
+
+  .jm-ripple { position: absolute; border-radius: 9999px; background: #fff; pointer-events: none; animation: jmRipple .6s ease-out forwards; }
+  .add-to-cart-btn.jm-added { animation: jmBump .45s cubic-bezier(.3, .7, .4, 1.4); }
+
+  /* ---------- Tienda ---------- */
+  .anim-on .product-card { transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s ease, border-color .3s ease; }
+  .anim-on .product-card:hover { transform: translateY(-6px); }
+  .product-card img { transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+  .product-card:hover img { transform: scale(1.06); }
+
+  /* ---------- Carrito y checkout ---------- */
+  .anim-on .jm-item-in { animation: jmSlideItem .45s cubic-bezier(.2, .8, .2, 1) both; }
+  .jm-num-pop { display: inline-block; animation: jmNumPop .5s ease; }
+  #checkout-screen input, #checkout-screen select { transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
+  #checkout-screen input:focus, #checkout-screen select:focus { transform: translateY(-1px); box-shadow: 0 6px 16px -8px rgba(28, 101, 33, .45); }
+
+  /* ---------- Widgets ---------- */
+  .anim-on .jm-wa { animation: jmPop .6s .8s cubic-bezier(.2, .8, .2, 1) both, jmWaPulse 2.6s 1.6s ease-out infinite; }
+  .jm-wa svg { transition: transform .3s ease; }
+  .jm-wa:hover svg { animation: jmWiggle .6s ease; }
+
+  /* ---------- Rendimiento ---------- */
+  /* Secciones fuera de pantalla: sus animaciones infinitas (cintas, pulsos) se pausan */
+  .jm-off, .jm-off * { animation-play-state: paused !important; }
+  /* Secciones lejanas: el navegador no las dibuja hasta que el usuario se acerca */
+  .cv-auto { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const animOn = root.classList.contains('anim-on');
+
+  /* ---------- Revelado al hacer scroll ---------- */
+  const AUTO = 'main h2, main .grid > *:not(script):not(template), main section p.text-lg, main [data-stagger] > *';
+  const BELOW = () => window.innerHeight * 0.92;
+
+  function markRevealed(el: Element, cls: string) {
+    el.addEventListener('animationend', function done(e) {
+      if (e.target !== el) return;
+      el.classList.remove(cls);
+      el.classList.add('jm-revealed');
+      (el as HTMLElement).style.animationDelay = '';
+      el.removeEventListener('animationend', done);
+    });
+  }
+
+  if (animOn) {
+    const io = new IntersectionObserver((entries) => {
+      let i = 0;
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target as HTMLElement;
+        io.unobserve(el);
+        const type = el.getAttribute('data-scroll-animate') || el.dataset.jmType || 'up';
+        const cls = `jm-in-${type}`;
+        el.style.animationDelay = `${Math.min(i++, 6) * 80}ms`;
+        markRevealed(el, cls);
+        el.classList.add(cls);
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('[data-scroll-animate]').forEach((el) => io.observe(el));
+
+    // Primero se leen todas las posiciones y luego se escribe, para no forzar un reflow por elemento.
+    const limit = BELOW();
+    const pending = Array.from(document.querySelectorAll<HTMLElement>(AUTO))
+      .filter((el) => !el.hasAttribute('data-scroll-animate') && !el.closest('[data-no-anim]'))
+      .filter((el) => el.getBoundingClientRect().top >= limit); // lo visible al cargar no se oculta
+    pending.forEach((el) => {
+      el.classList.add('jm-reveal');
+      if (el.matches('.grid > *')) el.dataset.jmType = el.classList.contains('product-card') ? 'pop' : 'zoom';
+      io.observe(el);
+    });
+  } else {
+    document.querySelectorAll('[data-scroll-animate]').forEach((el) => el.classList.add('jm-revealed'));
+  }
+
+  /* ---------- Pausar animaciones fuera de pantalla ---------- */
+  const offIO = new IntersectionObserver((entries) => {
+    entries.forEach((e) => e.target.classList.toggle('jm-off', !e.isIntersecting));
+  }, { rootMargin: '200px 0px' });
+  document.querySelectorAll('main > *, main > .cv-auto > *').forEach((el) => offIO.observe(el));
+
+  /* ---------- Contadores ---------- */
+  function animateCount(el: HTMLElement) {
+    const original = (el.textContent || '').trim();
+    const m = original.match(/^([^0-9]*)([0-9][0-9.,]*)(.*)$/);
+    if (!m) return;
+    const [, pre, num, post] = m;
+    const target = parseInt(num.replace(/[.,]/g, ''), 10);
+    if (!target) return;
+    const thousands = /[.,]\d{3}/.test(num);
+    const fmt = (n: number) => pre + (thousands ? n.toLocaleString('es-CO') : String(n)) + post;
+    if (reduce) return;
+    const dur = Math.min(2200, 900 + target * 2);
+    const t0 = performance.now();
+    el.textContent = fmt(0);
+    const tick = (t: number) => {
+      const p = Math.min(1, (t - t0) / dur);
+      const e = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(Math.round(target * e));
+      if (p < 1) requestAnimationFrame(tick);
+      else el.textContent = original;
+    };
+    requestAnimationFrame(tick);
+  }
+  const countIO = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      countIO.unobserve(e.target);
+      animateCount(e.target as HTMLElement);
+    });
+  }, { threshold: 0.5 });
+  document.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => countIO.observe(el));
+
+  /* ---------- Header ---------- */
+  const header = document.getElementById('site-header');
+  if (header) {
+    const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 12);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
+  /* ---------- Utilidades ---------- */
+  function replay(el: Element, cls: string) {
+    el.classList.remove(cls);
+    void (el as HTMLElement).offsetWidth;
+    el.classList.add(cls);
+  }
+  function watchText(el: Element | null, cls: string) {
+    if (!el) return;
+    let last = el.textContent;
+    new MutationObserver(() => {
+      if (el.textContent === last) return;
+      last = el.textContent;
+      replay(el, cls);
+    }).observe(el, { childList: true, characterData: true, subtree: true });
+  }
+
+  /* ---------- Badge del carrito ---------- */
+  document.querySelectorAll('.cart-count-badge').forEach((badge) => {
+    let last = badge.textContent?.trim();
+    new MutationObserver(() => {
+      const now = badge.textContent?.trim();
+      if (now === last) return;
+      last = now;
+      replay(badge, 'jm-bump');
+      const btn = badge.closest('.trigger-open-cart') || badge.parentElement;
+      if (btn) replay(btn, 'jm-wiggle');
+    }).observe(badge, { childList: true, characterData: true, subtree: true });
+  });
+
+  /* ---------- Totales y contadores dinámicos ---------- */
+  ['cart-total', 'checkout-total', 'products-counter', 'checkout-units-total'].forEach((id) =>
+    watchText(document.getElementById(id), 'jm-num-pop')
+  );
+
+  /* ---------- Ripple en botones naranja ---------- */
+  document.addEventListener('pointerdown', (e) => {
+    const btn = (e.target as Element).closest<HTMLElement>(':is(a, button).bg-jimaco-orange:not(.absolute):not(.fixed), .add-to-cart-btn');
+    if (!btn || reduce) return;
+    const r = btn.getBoundingClientRect();
+    const size = Math.max(r.width, r.height) * 2.2;
+    const dot = document.createElement('span');
+    dot.className = 'jm-ripple';
+    dot.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - r.left}px;top:${e.clientY - r.top}px`;
+    btn.appendChild(dot);
+    dot.addEventListener('animationend', () => dot.remove());
+    if (btn.classList.contains('add-to-cart-btn')) replay(btn, 'jm-added');
+  });
+
+  /* ---------- Carrito: ítems escalonados al abrir ---------- */
+  function staggerChildren(list: Element | null, cls = 'jm-item-in', step = 60) {
+    if (!list || !animOn) return;
+    Array.from(list.children).forEach((child, i) => {
+      const el = child as HTMLElement;
+      el.classList.remove(cls);
+      el.style.animationDelay = `${Math.min(i, 8) * step}ms`;
+      void el.offsetWidth;
+      el.classList.add(cls);
+      el.addEventListener('animationend', () => { el.classList.remove(cls); el.style.animationDelay = ''; }, { once: true });
+    });
+  }
+  function onShow(id: string, fn: () => void) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    let hidden = el.classList.contains('hidden');
+    new MutationObserver(() => {
+      const now = el.classList.contains('hidden');
+      if (hidden && !now) fn();
+      hidden = now;
+    }).observe(el, { attributes: true, attributeFilter: ['class'] });
+  }
+  onShow('cart-drawer-container', () => setTimeout(() => staggerChildren(document.getElementById('cart-items-list')), 120));
+
+  /* ---------- Checkout: entrada de columnas e ítems ---------- */
+  onShow('checkout-screen', () => {
+    const cols = document.querySelectorAll('#checkout-screen .grid > *');
+    cols.forEach((c, i) => {
+      const el = c as HTMLElement;
+      el.style.animationDelay = `${i * 120}ms`;
+      replay(el, 'jm-in-up');
+      el.addEventListener('animationend', () => { el.classList.remove('jm-in-up'); el.style.animationDelay = ''; }, { once: true });
+    });
+    setTimeout(() => staggerChildren(document.getElementById('checkout-items'), 'jm-item-in', 70), 200);
+  });
+
+  /* ---------- Tienda: los productos reaparecen con "pop" al filtrar ---------- */
+  const grid = document.getElementById('products-grid');
+  if (grid && animOn) {
+    new MutationObserver((muts) => {
+      const shown = new Set<HTMLElement>();
+      muts.forEach((m) => {
+        const el = m.target as HTMLElement;
+        if (el.parentElement !== grid) return;
+        // Se compara por clase exacta: /\bhidden\b/ también coincidiría con "overflow-hidden" y crearía un bucle infinito.
+        if ((m.oldValue || '').split(/\s+/).includes('hidden') && !el.classList.contains('hidden')) shown.add(el);
+      });
+      shown.forEach((el) => el.classList.add('jm-revealed'));
+      // Solo se anima un puñado y con un único reflow; animar los 200 a la vez congela la página.
+      const batch = Array.from(shown).slice(0, 12);
+      batch.forEach((el, i) => {
+        el.classList.remove('jm-in-pop');
+        el.style.animationDelay = `${i * 50}ms`;
+      });
+      if (batch.length) void grid.offsetWidth;
+      batch.forEach((el) => {
+        el.classList.add('jm-in-pop');
+        el.addEventListener('animationend', () => { el.classList.remove('jm-in-pop'); el.style.animationDelay = ''; }, { once: true });
+      });
+    }).observe(grid, { attributes: true, attributeFilter: ['class'], subtree: true, attributeOldValue: true });
+  }
+</script>

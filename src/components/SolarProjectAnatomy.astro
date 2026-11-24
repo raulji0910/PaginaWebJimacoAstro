@@ -1,0 +1,307 @@
+---
+// Anatomía de un proyecto solar: foto aérea con puntos interactivos que explican
+// cada etapa de la obra y enlazan a los suministros JIMACO que se usan en ella.
+// x / y = posición del punto sobre la foto (pic-parque-solar.jpg, 2000×1123), en porcentaje.
+// embed = true: versión clara sin encabezado, para insertar dentro de otra sección.
+interface Props { embed?: boolean }
+const { embed = false } = Astro.props;
+const Tag = embed ? 'div' : 'section';
+const steps = [
+  {
+    x: 6.5, y: 74,
+    photo: '/images/proyectos/etapa-obra-civil.jpg',
+    title: 'Obra civil y vías de acceso',
+    desc: 'Se adecúa el terreno, se trazan las vías internas y se levantan las zonas de acopio para recibir equipos y materiales.',
+    products: ['Ferretería de obra', 'Herramienta', 'Señalización'],
+    link: '/suministros-para-construccion',
+    linkText: 'Ver suministros de construcción'
+  },
+  {
+    x: 21.5, y: 60.5,
+    photo: '/images/catalogo/varillas-copperweld.jpg',
+    title: 'Puesta a tierra',
+    desc: 'Antes de montar las estructuras se instala la malla de tierra: protege equipos y personas frente a fallas y descargas atmosféricas.',
+    products: ['Varilla Copperweld', 'Conectores', 'Cable de cobre'],
+    link: '/varilla-copperweld',
+    linkText: 'Ver varilla Copperweld'
+  },
+  {
+    x: 61.5, y: 62,
+    photo: '/images/proyectos/etapa-zanjas.jpg',
+    title: 'Zanjas y canalización',
+    desc: 'Los circuitos viajan enterrados en zanjas paralelas a las vías, dentro de tubería de polietileno que los protege de la humedad y la presión.',
+    products: ['Tubería PEAD (HDPE)', 'Tubería PEAD negra', 'Tubería PVC'],
+    link: '/tuberia-pead-hdpe-tramos',
+    linkText: 'Ver tubería PEAD'
+  },
+  {
+    x: 41, y: 78,
+    photo: '/images/proyectos/etapa-placas-proteccion.jpg',
+    title: 'Protección de cables enterrados',
+    desc: 'Sobre la canalización se tiende una franja continua de placas que avisa a cualquier excavación futura que debajo hay cables con tensión.',
+    products: ['Placa de protección PE-HD', 'Cinta de señalización'],
+    link: '/placas-de-proteccion',
+    linkText: 'Ver placa de protección'
+  },
+  {
+    x: 58, y: 37,
+    photo: '/images/proyectos/etapa-modulos-dc.jpg',
+    title: 'Módulos y conexión DC',
+    desc: 'Miles de paneles se montan en filas y se unen en serie con cable fotovoltaico y conectores MC4, que deben quedar bien crimpados y sellados.',
+    products: ['Cable fotovoltaico', 'Conectores MC4', 'Kits y ponchadoras'],
+    link: '/tienda',
+    linkText: 'Ver herramientas en la tienda'
+  },
+  {
+    x: 47.5, y: 52.5,
+    photo: '/images/entregas/cajas-bodega.jpg',
+    title: 'Centros de inversión y registros',
+    desc: 'Los inversores convierten la energía a corriente alterna. Las cajas de inspección permiten acceder a los empalmes y revisar los circuitos.',
+    products: ['Caja de inspección', 'Tapas de registro'],
+    link: '/caja-de-inspeccion',
+    linkText: 'Ver caja de inspección'
+  },
+  {
+    x: 15, y: 65,
+    photo: '/images/proyectos/etapa-subestacion.jpg',
+    title: 'Subestación y conexión a la red',
+    desc: 'Toda la energía se concentra en la subestación, donde se eleva la tensión y se entrega a la red. Es el último eslabón del proyecto.',
+    products: ['Asesoría técnica', 'Suministro por etapas'],
+    link: '/ponte-en-contacto',
+    linkText: 'Hablar con un asesor'
+  }
+];
+---
+
+<Tag class:list={['solar-anatomy relative', embed ? 'sa-light' : 'py-16 sm:py-24 bg-[#0A1E0D] text-white overflow-hidden']}>
+  {!embed && (
+    <div class="absolute inset-0 pointer-events-none opacity-20 mix-blend-screen">
+      <img src="/images/portada/vertical-waves-lite.png" alt="" class="w-full h-full object-cover" />
+    </div>
+  )}
+
+  <div class:list={['relative', embed ? 'space-y-5' : 'max-w-7xl mx-auto px-4 sm:px-[40px] space-y-8']}>
+    <!-- Encabezado -->
+    {!embed && (
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4" data-scroll-animate="up">
+      <div class="space-y-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-extrabold uppercase tracking-widest text-jimaco-orange font-display">De la zanja a la red</span>
+          <span class="w-8 h-[2px] bg-jimaco-orange inline-block"></span>
+        </div>
+        <h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.1]">
+          Así se estructura un <span class="text-[#88D67C]">proyecto solar</span>
+        </h2>
+      </div>
+      <p class="text-emerald-100/75 text-sm sm:text-base max-w-md">
+        Toca cada punto para ver qué se hace en esa etapa y qué suministros JIMACO intervienen.
+      </p>
+    </div>
+    )}
+
+    <!-- Foto con puntos -->
+    <div class:list={['sa-stage relative overflow-hidden shadow-2xl aspect-[2000/1123]', embed ? 'rounded-2xl border border-gray-100 bg-gray-100' : 'rounded-3xl border border-white/10']} data-scroll-animate={embed ? undefined : 'zoom'}>
+      <img
+        src="/images/secciones/pic-parque-solar.jpg"
+        alt="Vista aérea de un parque solar con sus filas de paneles, vías internas y subestación"
+        class="sa-photo absolute inset-0 w-full h-full object-cover"
+        loading="lazy"
+        width="2000"
+        height="1123"
+      />
+      <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/10 pointer-events-none"></div>
+
+      <!-- Fotos flotantes por etapa (opcional: campo "photo") -->
+      {steps.map((s, i) => (s as any).photo && (
+        <div
+          class:list={['sa-pop absolute pointer-events-none', s.y < 45 && 'sa-pop-down']}
+          style={s.y < 45 ? `left:${s.x}%;top:${s.y}%` : `left:${s.x}%;bottom:${100 - s.y}%`}
+          data-pop={i}
+          aria-hidden="true"
+        >
+          <div class="sa-pop-inner w-36 sm:w-56 lg:w-72 rounded-xl overflow-hidden bg-white p-1 shadow-2xl">
+            <img src={(s as any).photo} alt="" class="w-full aspect-[5/3] object-cover rounded-lg" loading="lazy" />
+            <p class="px-2 py-1.5 text-[10px] sm:text-xs font-bold font-display text-jimaco-dark leading-tight">{s.title}</p>
+          </div>
+        </div>
+      ))}
+
+      {steps.map((s, i) => (
+        <button
+          type="button"
+          class="sa-pin absolute -translate-x-1/2 -translate-y-1/2 group"
+          style={`left:${s.x}%;top:${s.y}%`}
+          data-step={i}
+          aria-label={`Etapa ${i + 1}: ${s.title}`}
+        >
+          <span class="sa-ring absolute inset-0 rounded-full bg-jimaco-orange/60"></span>
+          <span class="sa-dot relative flex items-center justify-center w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-jimaco-orange text-white font-display font-extrabold text-xs sm:text-sm shadow-lg border-2 border-white">
+            {i + 1}
+          </span>
+          <span class="sa-tip hidden md:block absolute left-1/2 bottom-full mb-2 -translate-x-1/2 whitespace-nowrap bg-white text-jimaco-dark text-xs font-bold font-display px-2.5 py-1 rounded-md shadow-lg pointer-events-none">
+            {s.title}
+          </span>
+        </button>
+      ))}
+
+      <!-- Tarjeta de detalle (escritorio) -->
+      {!embed && <div class="sa-card-desktop hidden lg:block absolute left-6 bottom-6 w-[380px]"></div>}
+    </div>
+
+    <!-- Tarjeta de detalle (móvil / tablet) -->
+    {!embed && <div class="sa-card-mobile lg:hidden"></div>}
+
+    <!-- Línea de etapas -->
+    <div class="sa-steps relative grid grid-cols-7 gap-1 sm:gap-2" data-no-anim>
+      <div class="absolute left-[7%] right-[7%] top-[18px] h-[2px] bg-white/15"></div>
+      <div class="sa-progress absolute left-[7%] top-[18px] h-[2px] bg-jimaco-orange transition-all duration-500" style="width:0"></div>
+      {steps.map((s, i) => (
+        <button type="button" class="sa-step relative flex flex-col items-center gap-2 text-center group" data-step={i}>
+          <span class="sa-step-num relative z-10 w-9 h-9 rounded-full border-2 border-white/30 bg-[#0A1E0D] flex items-center justify-center font-display font-extrabold text-sm text-white/70 transition-all duration-300">
+            {i + 1}
+          </span>
+          <span class="hidden sm:block text-[11px] lg:text-xs font-bold font-display leading-tight text-white/60 group-hover:text-white transition-colors">
+            {s.title}
+          </span>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- Plantillas de contenido por etapa (ocultas) -->
+  {steps.map((s, i) => (
+    <div hidden data-step-tpl={i}>
+      <div class="sa-card bg-[#0B1E02]/90 lg:backdrop-blur-md border border-white/15 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-3">
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-full bg-jimaco-orange flex items-center justify-center font-display font-extrabold text-white shrink-0">{i + 1}</span>
+          <h3 class="font-display text-lg sm:text-xl font-bold leading-tight text-white">{s.title}</h3>
+        </div>
+        <p class="text-sm text-emerald-50/85 leading-relaxed">{s.desc}</p>
+        <div class="flex flex-wrap gap-1.5">
+          {s.products.map((p) => (
+            <span class="text-[11px] font-bold bg-white/10 border border-white/15 text-[#88D67C] px-2 py-1 rounded-md">{p}</span>
+          ))}
+        </div>
+        <a href={s.link} class="inline-flex items-center gap-2 pt-1 text-xs sm:text-sm font-extrabold uppercase tracking-wider font-display text-jimaco-orange hover:text-white transition-colors group/link">
+          <span>{s.linkText}</span>
+          <span class="group-hover/link:translate-x-1 transition-transform">→</span>
+        </a>
+      </div>
+    </div>
+  ))}
+</Tag>
+
+<style>
+  .sa-pin { z-index: 5; cursor: pointer; }
+  .sa-ring { animation: saPulse 2.2s ease-out infinite; }
+  .sa-pin:nth-of-type(2n) .sa-ring { animation-delay: .6s; }
+  .sa-pin:nth-of-type(3n) .sa-ring { animation-delay: 1.2s; }
+  .sa-dot { transition: transform .3s cubic-bezier(.3, .7, .4, 1.4), background-color .3s ease; }
+  .sa-pin:hover .sa-dot { transform: scale(1.15); }
+  .sa-pin.is-active { z-index: 6; }
+  .sa-pin.is-active .sa-dot { transform: scale(1.3); background: #fff; color: #F26B1D; border-color: #F26B1D; }
+  .sa-pin.is-active .sa-ring { background: rgba(255, 255, 255, .5); }
+  .sa-tip { opacity: 0; transform: translate(-50%, 4px); transition: opacity .2s ease, transform .2s ease; }
+  .sa-pin:hover .sa-tip,
+  .sa-light .sa-pin.is-active .sa-tip { opacity: 1; transform: translate(-50%, 0); }
+
+  .sa-photo { transition: transform 1.2s cubic-bezier(.2, .8, .2, 1); }
+
+  .sa-pop { z-index: 7; margin-bottom: 26px; transform: translateX(-14px); }
+  .sa-pop-inner { opacity: 0; transform: translateY(12px) scale(.9); transform-origin: bottom left; transition: opacity .35s ease, transform .45s cubic-bezier(.2, .8, .2, 1); }
+  .sa-pop.is-shown .sa-pop-inner { opacity: 1; transform: none; }
+  .sa-pop-inner::after { content: ''; position: absolute; left: 18px; bottom: -6px; width: 12px; height: 12px; background: #fff; transform: rotate(45deg); }
+  .sa-pop-inner { position: relative; overflow: visible; }
+  /* Puntos en la parte alta de la foto: la ventana se abre hacia abajo */
+  .sa-pop-down { margin-bottom: 0; margin-top: 26px; }
+  .sa-pop-down .sa-pop-inner { transform-origin: top left; transform: translateY(-12px) scale(.9); }
+  .sa-pop-down.is-shown .sa-pop-inner { transform: none; }
+  .sa-pop-down .sa-pop-inner::after { bottom: auto; top: -6px; }
+  .sa-pop-inner img { display: block; }
+  /* Con la foto visible, el nombre del punto sobra */
+  .sa-pin.has-pop .sa-tip { display: none; }
+
+  .sa-step.is-active .sa-step-num { background: #F26B1D; border-color: #F26B1D; color: #fff; transform: scale(1.12); }
+  .sa-step.is-done .sa-step-num { border-color: #F26B1D; color: #fff; }
+  .sa-step.is-active span:last-child { color: #fff; }
+
+  /* Versión clara (inicio, sección Nuestra Esencia) */
+  .sa-light .sa-steps > div:first-child { background: #E5E7EB; }
+  .sa-light .sa-step-num { background: #fff; border-color: #D1D5DB; color: #6B7280; }
+  .sa-light .sa-step span:last-child { color: #6B7280; }
+  .sa-light .sa-step:hover span:last-child { color: #0B1E02; }
+  .sa-light .sa-step.is-done .sa-step-num { color: #F26B1D; }
+  .sa-light .sa-step.is-active .sa-step-num { color: #fff; }
+  .sa-light .sa-step.is-active span:last-child { color: #0B1E02; }
+
+  .sa-card { animation: saCardIn .45s cubic-bezier(.2, .8, .2, 1) both; }
+
+  @keyframes saPulse {
+    0% { transform: scale(1); opacity: .7; }
+    100% { transform: scale(2.4); opacity: 0; }
+  }
+  @keyframes saCardIn {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sa-ring { animation: none; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.solar-anatomy').forEach((root) => {
+    const pins = Array.from(root.querySelectorAll<HTMLElement>('.sa-pin'));
+    const stepBtns = Array.from(root.querySelectorAll<HTMLElement>('.sa-step'));
+    const tpls = Array.from(root.querySelectorAll<HTMLElement>('[data-step-tpl]'));
+    const cards = Array.from(root.querySelectorAll<HTMLElement>('.sa-card-desktop, .sa-card-mobile'));
+    const pops = Array.from(root.querySelectorAll<HTMLElement>('.sa-pop'));
+    pops.forEach((p) => pins[Number(p.dataset.pop)]?.classList.add('has-pop'));
+    const progress = root.querySelector<HTMLElement>('.sa-progress')!;
+    const photo = root.querySelector<HTMLElement>('.sa-photo')!;
+    const total = pins.length;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let current = -1;
+    let timer: number | undefined;
+    let userTook = false;
+
+    const show = (i: number) => {
+      if (i === current) return;
+      current = i;
+      pins.forEach((p, k) => p.classList.toggle('is-active', k === i));
+      stepBtns.forEach((b, k) => {
+        b.classList.toggle('is-active', k === i);
+        b.classList.toggle('is-done', k < i);
+      });
+      progress.style.width = `${(i / (total - 1)) * 86}%`;
+      cards.forEach((c) => { c.innerHTML = tpls[i].innerHTML; });
+      pops.forEach((p) => p.classList.toggle('is-shown', Number(p.dataset.pop) === i));
+      // Zoom suave hacia el punto activo
+      if (!reduce) {
+        const p = pins[i];
+        photo.style.transformOrigin = `${p.style.left} ${p.style.top}`;
+        photo.style.transform = 'scale(1.06)';
+      }
+    };
+
+    const stopAuto = () => { userTook = true; if (timer) window.clearInterval(timer); timer = undefined; };
+    const startAuto = () => {
+      if (reduce || userTook || timer) return;
+      timer = window.setInterval(() => show((current + 1) % total), 5000);
+    };
+
+    [...pins, ...stepBtns].forEach((el) =>
+      el.addEventListener('click', () => { stopAuto(); show(Number(el.dataset.step)); })
+    );
+
+    show(0);
+
+    // Recorrido automático solo mientras la sección está en pantalla
+    new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) startAuto();
+        else if (timer) { window.clearInterval(timer); timer = undefined; }
+      });
+    }, { threshold: 0.4 }).observe(root);
+  });
+</script>

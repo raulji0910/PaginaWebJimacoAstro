@@ -73,7 +73,7 @@ const projects = [
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center pt-2">
         <!-- Left: +46 PROYECTOS realizados -->
         <div class="lg:col-span-5 flex items-baseline gap-4 sm:gap-6">
-          <span class="font-display text-6xl sm:text-7xl lg:text-8xl font-black text-[#88D67C] tracking-tight leading-none">
+          <span data-count class="font-display text-6xl sm:text-7xl lg:text-8xl font-black text-[#88D67C] tracking-tight leading-none">
             +46
           </span>
           <div class="space-y-0.5">
@@ -100,7 +100,7 @@ const projects = [
       <div class="relative w-full aspect-[1044/604] flex items-center justify-center">
         
         <!-- Silhouette Map Image of Colombia -->
-        <img
+        <img loading="lazy" decoding="async"
           src="/images/mapa/mapa-de-colombia.png"
           alt="Mapa de Cobertura de Proyectos en Colombia JIMACO"
           class="w-full h-full object-contain filter drop-shadow-[0_12px_30px_rgba(0,0,0,0.5)] pointer-events-none"
@@ -170,7 +170,7 @@ const projects = [
 
             <!-- Project Thumbnail Image -->
             <div class="w-full aspect-[16/9] rounded-lg overflow-hidden shadow-md border border-white/10 bg-black/40">
-              <img
+              <img loading="lazy" decoding="async"
                 id="card-image"
                 src="/images/mapa/map-project-yuma.jpg"
                 alt="Proyecto Solar Yuma"

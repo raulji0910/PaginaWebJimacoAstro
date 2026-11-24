@@ -22,13 +22,21 @@ const solarProducts = [
     .map((p) => ({ img: p!.image, title: p!.name, href: `/catalogo#info=${p!.id}` }))
 ];
 
-// Carrusel de construcción: todos los productos del Catálogo de productos
-const constProducts = CATALOG.map((p) => ({ id: p.id, img: p.image, title: p.name }));
+// Rendimiento: cada carrusel muestra una selección y cierra con un enlace al catálogo completo
+// (antes se pintaban las 201 tarjetas del catálogo dentro de la portada).
+const MAX_ITEMS = 20;
+
+// Carrusel de construcción: selección intercalando las secciones del catálogo
+const groups = [...new Set(CATALOG.map((p) => p.group))].filter((g) => g !== 'Dotación industrial y seguridad');
+const byGroup = groups.map((g) => CATALOG.filter((p) => p.group === g));
+const mixed: typeof CATALOG = [];
+for (let i = 0; mixed.length < MAX_ITEMS && byGroup.some((l) => i < l.length); i++)
+  byGroup.forEach((l) => { if (i < l.length && mixed.length < MAX_ITEMS) mixed.push(l[i]); });
+const constProducts = mixed.map((p) => ({ id: p.id, img: p.image, title: p.name }));
 
 // Carrusel de protección personal: sección "Dotación industrial y seguridad" del Catálogo
-const eppProducts = CATALOG
-  .filter((p) => p.group === 'Dotación industrial y seguridad')
-  .map((p) => ({ id: p.id, img: p.image, title: p.name }));
+const eppAll = CATALOG.filter((p) => p.group === 'Dotación industrial y seguridad');
+const eppProducts = eppAll.slice(0, MAX_ITEMS).map((p) => ({ id: p.id, img: p.image, title: p.name }));
 ---
 
 <div class="space-y-12 pb-16 bg-white overflow-hidden">
@@ -57,6 +65,11 @@ const eppProducts = CATALOG
               </p>
             </a>
           ))}
+          <a href="/catalogo" class="shrink-0 w-56 sm:w-60 h-72 sm:h-80 rounded-xl shadow-md bg-[#0D4E1F] text-white flex flex-col items-center justify-center gap-3 p-6 text-center hover:bg-[#134716] transition-colors">
+            <span class="font-display text-4xl font-extrabold">+{CATALOG.length}</span>
+            <span class="font-display font-bold text-sm uppercase tracking-wider">Ver catálogo completo</span>
+            <span class="text-jimaco-orange text-xl">→</span>
+          </a>
         </div>
 
         <button class="carousel-next-btn absolute right-4 z-20 w-10 h-10 rounded-full bg-white/90 text-[#134716] shadow-lg flex items-center justify-center hover:bg-[#134716] hover:text-white transition-all">
@@ -149,6 +162,13 @@ const eppProducts = CATALOG
               </p>
             </a>
           ))}
+          {eppAll.length > eppProducts.length && (
+            <a href="/catalogo#grupo=dotacion-industrial-y-seguridad" class="shrink-0 w-56 sm:w-60 h-72 sm:h-80 rounded-xl shadow-md bg-[#1C6521] text-white flex flex-col items-center justify-center gap-3 p-6 text-center hover:bg-[#134716] transition-colors">
+              <span class="font-display text-4xl font-extrabold">+{eppAll.length}</span>
+              <span class="font-display font-bold text-sm uppercase tracking-wider">Ver toda la dotación</span>
+              <span class="text-jimaco-orange text-xl">→</span>
+            </a>
+          )}
         </div>
 
         <button class="carousel-next-btn absolute right-4 z-20 w-10 h-10 rounded-full bg-white/90 text-[#1C6521] shadow-lg flex items-center justify-center hover:bg-[#1C6521] hover:text-white transition-all">

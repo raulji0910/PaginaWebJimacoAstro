@@ -3,9 +3,18 @@
 import { PRODUCTS as CATALOG } from '../data/products';
 import { PRODUCTS as STORE } from '../data/store';
 
+// Rendimiento: el carrusel se duplica para el bucle infinito, así que se muestra una selección
+// variada (antes se pintaban los ~220 productos dos veces = 440 tarjetas).
+const MAX_ITEMS = 30;
+const groups = [...new Set(CATALOG.map((p) => p.group))];
+const byGroup = groups.map((g) => CATALOG.filter((p) => p.group === g));
+const catalogMix: typeof CATALOG = [];
+for (let i = 0; catalogMix.length < MAX_ITEMS - STORE.length && byGroup.some((l) => i < l.length); i++)
+  byGroup.forEach((l) => { if (i < l.length && catalogMix.length < MAX_ITEMS - STORE.length) catalogMix.push(l[i]); });
+
 const items = [
-  ...CATALOG.map((p) => ({ img: p.image, alt: p.name, href: `/catalogo#info=${p.id}` })),
-  ...STORE.map((p) => ({ img: p.image, alt: p.name, href: '/tienda' }))
+  ...STORE.map((p) => ({ img: p.image, alt: p.name, href: '/tienda' })),
+  ...catalogMix.map((p) => ({ img: p.image, alt: p.name, href: `/catalogo#info=${p.id}` }))
 ];
 ---
 
@@ -77,7 +86,14 @@ const items = [
     let resumeTimer: number | undefined;
     const SPEED = 0.6; // px por frame
 
-    const half = () => scroller.scrollWidth / 2;
+    // Rendimiento: el ancho se mide una vez (y al redimensionar), no en cada fotograma
+    let halfW = scroller.scrollWidth / 2;
+    const measure = () => { halfW = scroller.scrollWidth / 2; };
+    const half = () => halfW;
+    window.addEventListener('resize', measure, { passive: true });
+    window.addEventListener('load', measure, { once: true });
+    let onScreen = false;
+    let running = false;
     const wrap = () => {
       const h = half();
       if (scroller.scrollLeft >= h) scroller.scrollLeft -= h;
@@ -104,7 +120,8 @@ const items = [
 
     if (!reduce) {
       const tick = () => {
-        if (!paused && !document.hidden) {
+        if (!onScreen || document.hidden) { running = false; return; }
+        if (!paused) {
           pos += SPEED;
           scroller.scrollLeft = pos;
           wrap();
@@ -112,7 +129,9 @@ const items = [
         }
         requestAnimationFrame(tick);
       };
-      requestAnimationFrame(tick);
+      const start = () => { if (!running && onScreen && !document.hidden) { running = true; requestAnimationFrame(tick); } };
+      new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (onScreen) { measure(); start(); } }, { rootMargin: '100px 0px' }).observe(root);
+      document.addEventListener('visibilitychange', start);
     }
   });
 </script>

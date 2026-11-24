@@ -4,6 +4,7 @@ import Footer from '../components/Footer.astro';
 import WhatsAppButton from '../components/WhatsAppButton.astro';
 import CartDrawer from '../components/CartDrawer.astro';
 import WelcomeTour from '../components/WelcomeTour.astro';
+import Animations from '../components/Animations.astro';
 
 interface Props {
   title: string;
@@ -29,6 +30,9 @@ const {
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700;800&family=Karla:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
     <title>{title} — JIMACO</title>
+    <script is:inline>
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('anim-on');
+    </script>
   </head>
   <body class="bg-[#FDFDFD] text-jimaco-dark font-sans antialiased selection:bg-jimaco-accent selection:text-white flex flex-col min-h-screen">
     {!isAdmin && <Navbar />}
@@ -56,93 +60,7 @@ const {
       });
     </script>
 
-    <!-- Scroll Animations -->
-    <style>
-      @keyframes fadeInUp {
-        from {
-          opacity: 0;
-          transform: translateY(30px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-
-      @keyframes fadeInLeft {
-        from {
-          opacity: 0;
-          transform: translateX(-30px);
-        }
-        to {
-          opacity: 1;
-          transform: translateX(0);
-        }
-      }
-
-      @keyframes fadeInRight {
-        from {
-          opacity: 0;
-          transform: translateX(30px);
-        }
-        to {
-          opacity: 1;
-          transform: translateX(0);
-        }
-      }
-
-      @keyframes fadeIn {
-        from {
-          opacity: 0;
-        }
-        to {
-          opacity: 1;
-        }
-      }
-
-      .scroll-animate-up {
-        animation: fadeInUp 0.8s ease-out forwards;
-      }
-
-      .scroll-animate-left {
-        animation: fadeInLeft 0.8s ease-out forwards;
-      }
-
-      .scroll-animate-right {
-        animation: fadeInRight 0.8s ease-out forwards;
-      }
-
-      .scroll-animate-fade {
-        animation: fadeIn 0.8s ease-out forwards;
-      }
-
-      [data-scroll-animate] {
-        opacity: 0;
-      }
-    </style>
-
-    <script is:inline>
-      const observerOptions = {
-        threshold: 0.1,
-        rootMargin: '0px 0px -50px 0px'
-      };
-
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const animationType = entry.target.getAttribute('data-scroll-animate') || 'up';
-            const animationClass = `scroll-animate-${animationType}`;
-            entry.target.classList.add(animationClass);
-            observer.unobserve(entry.target);
-          }
-        });
-      }, observerOptions);
-
-      document.addEventListener('DOMContentLoaded', () => {
-        document.querySelectorAll('[data-scroll-animate]').forEach((el) => {
-          observer.observe(el);
-        });
-      });
-    </script>
+    <!-- Animaciones globales (scroll, contadores, header, menú, tienda, checkout) -->
+    <Animations />
   </body>
 </html>

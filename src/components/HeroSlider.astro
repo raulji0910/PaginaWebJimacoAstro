@@ -14,15 +14,19 @@ const toPages = <T,>(items: T[]) => {
 const storeAll = [...STORE.filter((p) => p.isFeatured), ...STORE.filter((p) => !p.isFeatured)];
 const storePages = toPages(storeAll.map((p) => ({ name: p.name, image: p.image, sub: formatCOP(p.price), href: '/tienda' })));
 
-// Suministros (catálogo): todos los productos, intercalando las secciones para dar variedad
+// Rendimiento: la portada solo muestra una muestra del catálogo (el catálogo completo vive en /catalogo).
+const HERO_MAX_ITEMS = 24;
+
+// Suministros (catálogo): muestra intercalando las secciones para dar variedad
 const byGroup = GROUPS.map((g) => CATALOG.filter((p) => p.group === g));
 const catalogMixed: typeof CATALOG = [];
 for (let i = 0; byGroup.some((l) => i < l.length); i++) byGroup.forEach((l) => { if (i < l.length) catalogMixed.push(l[i]); });
-const catalogPages = toPages(catalogMixed.map((p) => ({ name: p.name, image: p.image, sub: p.categoryName, href: `/catalogo#info=${p.id}` })));
+const catalogPages = toPages(catalogMixed.slice(0, HERO_MAX_ITEMS).map((p) => ({ name: p.name, image: p.image, sub: p.categoryName, href: `/catalogo#info=${p.id}` })));
 
 // Sección "Dotación industrial y seguridad" del catálogo
 const dotacionPages = toPages(
   CATALOG.filter((p) => p.group === 'Dotación industrial y seguridad')
+    .slice(0, 18)
     .map((p) => ({ name: p.name, image: p.image, sub: p.categoryName, href: `/catalogo#info=${p.id}` }))
 );
 
@@ -132,7 +136,7 @@ const slides = [
   <!-- Slides Container -->
   {slides.map((slide, index) => (
     <div
-      class={`hero-slide absolute inset-0 transition-opacity duration-1000 ease-in-out ${index === 0 ? 'opacity-100 z-20' : 'opacity-0 z-10 pointer-events-none'}`}
+      class={`hero-slide absolute inset-0 transition-opacity duration-1000 ease-in-out ${index === 0 ? 'opacity-100 z-20' : 'opacity-0 z-10 pointer-events-none invisible'}`}
       data-index={index}
     >
       <!-- Background Image -->
@@ -151,7 +155,10 @@ const slides = [
           ></video>
         ) : (
           <img
-            src={slide.image}
+            src={index === 0 ? slide.image : undefined}
+            data-src={index === 0 ? undefined : slide.image}
+            decoding="async"
+            fetchpriority={index === 0 ? "high" : "low"}
             alt={slide.titleDark}
             class="w-full h-full object-cover object-center transform scale-105 transition-transform duration-[7000ms] ease-out slide-bg-zoom"
           />
@@ -160,7 +167,7 @@ const slides = [
         <div class="absolute inset-0 bg-gradient-to-r from-[#0B1E02]/90 via-[#0B1E02]/50 to-transparent"></div>
         <div class="absolute inset-0 bg-gradient-to-t from-[#0B1E02]/80 via-transparent to-black/20"></div>
         <!-- Decorative contour waves graphic if available -->
-        <img src="/images/portada/vertical-waves.png" alt="" class="absolute left-0 bottom-0 h-full w-auto opacity-30 pointer-events-none mix-blend-screen" />
+        <img src="/images/portada/vertical-waves-lite.png" alt="" class="absolute left-0 bottom-0 h-full w-auto opacity-30 pointer-events-none mix-blend-screen" />
       </div>
 
       <!-- Slide Content -->
@@ -331,6 +338,9 @@ const slides = [
   .slide-bg-zoom {
     animation: zoomSlow 7s infinite alternate;
   }
+  /* Rendimiento: las diapositivas ocultas o fuera de pantalla no animan */
+  .hero-slide.invisible .slide-bg-zoom,
+  #hero-slider.is-offscreen .slide-bg-zoom { animation-play-state: paused; }
   @keyframes zoomSlow {
     from { transform: scale(1); }
     to { transform: scale(1.06); }
@@ -383,15 +393,36 @@ const slides = [
       });
     }
 
+    // Carga diferida del fondo de una diapositiva (solo cuando se va a mostrar)
+    function loadBg(i) {
+      const img = slides[i] && slides[i].querySelector('img[data-src]');
+      if (img) { img.src = img.dataset.src; img.removeAttribute('data-src'); }
+    }
+    const hideTimers = new WeakMap();
+    const videos = Array.from(slider.querySelectorAll('video'));
+
     function showSlide(index) {
+      loadBg(index);
+      loadBg((index + 1) % total); // precarga la siguiente
       slides.forEach((s, i) => {
+        clearTimeout(hideTimers.get(s));
         if (i === index) {
-          s.classList.remove('opacity-0', 'pointer-events-none', 'z-10');
+          s.classList.remove('opacity-0', 'pointer-events-none', 'z-10', 'invisible');
           s.classList.add('opacity-100', 'z-20');
         } else {
+          const wasActive = s.classList.contains('opacity-100');
           s.classList.remove('opacity-100', 'z-20');
           s.classList.add('opacity-0', 'pointer-events-none', 'z-10');
+          // Tras el fundido deja de pintarse (sin desenfoques ni animaciones ocultas)
+          if (wasActive) hideTimers.set(s, setTimeout(() => s.classList.add('invisible'), 1050));
+          else s.classList.add('invisible');
         }
+      });
+      // El video solo corre cuando su diapositiva está visible
+      videos.forEach((v) => {
+        const onSlide = v.closest('.hero-slide') === slides[index];
+        if (onSlide && !reduceMotion && !slider.classList.contains('is-offscreen')) v.play().catch(() => {});
+        else v.pause();
       });
 
       dots.forEach((d, i) => {
@@ -437,6 +468,18 @@ const slides = [
 
     startAuto();
 
+    // Fuera de pantalla: se detienen el pase automático, el video y el zoom
+    new IntersectionObserver(([entry]) => {
+      const off = !entry.isIntersecting;
+      slider.classList.toggle('is-offscreen', off);
+      if (off) { clearInterval(timer); videos.forEach((v) => v.pause()); }
+      else { startAuto(); showSlide(current); }
+    }, { threshold: 0.05 }).observe(slider);
+
+    // Precarga el resto de fondos cuando el navegador esté libre
+    const idle = window.requestIdleCallback || ((cb) => setTimeout(cb, 2500));
+    window.addEventListener('load', () => idle(() => slides.forEach((_, i) => loadBg(i))), { once: true });
+
     // Respeta "reducir movimiento": el video queda detenido en su primer cuadro
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     slider.querySelectorAll('video').forEach((v) => { if (reduce) v.pause(); });
@@ -463,7 +506,11 @@ const slides = [
       root.querySelector('.hero-store-prev')?.addEventListener('click', () => show(page - 1));
       root.querySelector('.hero-store-next')?.addEventListener('click', () => show(page + 1));
       show(0);
-      if (!reduce) setInterval(() => { if (!paused && !document.hidden) show(page + 1); }, 3500);
+      // Solo avanza si su diapositiva está activa y la portada está en pantalla
+      const slide = root.closest('.hero-slide');
+      const hero = document.getElementById('hero-slider');
+      const visible = () => !document.hidden && !(slide && slide.classList.contains('invisible')) && !(hero && hero.classList.contains('is-offscreen'));
+      if (!reduce) setInterval(() => { if (!paused && visible()) show(page + 1); }, 3500);
     });
   }
 

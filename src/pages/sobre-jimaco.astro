@@ -65,7 +65,7 @@ const differentiators = [
       
       <!-- Green Contour Wave Overlay -->
       <img
-        src="/images/portada/vertical-waves.png"
+        src="/images/portada/vertical-waves-lite.png"
         alt=""
         class="absolute left-0 bottom-0 h-full w-auto opacity-35 pointer-events-none mix-blend-screen"
       />
@@ -111,7 +111,7 @@ const differentiators = [
     <!-- Fondo negro con verde JIMACO -->
     <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(ellipse 70% 60% at 100% 0%, rgba(28,101,33,0.55) 0%, rgba(28,101,33,0) 70%), radial-gradient(ellipse 60% 55% at 0% 100%, rgba(21,89,28,0.45) 0%, rgba(21,89,28,0) 70%), linear-gradient(180deg, #050A04 0%, #0B1E02 55%, #07130A 100%);"></div>
     <div class="absolute inset-0 opacity-[0.08] pointer-events-none mix-blend-screen">
-      <img src="/images/portada/vertical-waves.png" alt="" class="w-full h-full object-cover object-left" />
+      <img src="/images/portada/vertical-waves-lite.png" alt="" class="w-full h-full object-cover object-left" />
     </div>
     <div class="max-w-7xl mx-auto px-4 sm:px-[40px] relative z-10 space-y-10 sm:space-y-16">
       
@@ -135,7 +135,7 @@ const differentiators = [
 
         <!-- Center: Giant 2.013 -->
         <div class="md:col-span-4 flex justify-start md:justify-center">
-          <span class="font-display text-6xl sm:text-8xl lg:text-9xl font-black text-[#88D67C] tracking-tight leading-none">
+          <span data-count class="font-display text-6xl sm:text-8xl lg:text-9xl font-black text-[#88D67C] tracking-tight leading-none">
             2.013
           </span>
         </div>
@@ -184,7 +184,7 @@ const differentiators = [
   <section class="py-16 sm:py-28 bg-[#F7F5F0] relative overflow-hidden border-b border-gray-200">
     <!-- Contour curves background overlay -->
     <div class="absolute inset-0 pointer-events-none opacity-30 mix-blend-multiply">
-      <img src="/images/portada/vertical-waves.png" alt="" class="w-full h-full object-cover object-left" />
+      <img src="/images/portada/vertical-waves-lite.png" alt="" class="w-full h-full object-cover object-left" />
     </div>
 
     <div class="max-w-7xl mx-auto px-4 sm:px-[40px] relative z-10">
@@ -202,6 +202,33 @@ const differentiators = [
           <h2 class="font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold text-[#0B1E02] tracking-tight leading-[1.15]">
             Nuestra forma de construir relaciones duraderas
           </h2>
+
+          <!-- Card: Política de Calidad -->
+          <div class="mt-6 sm:mt-8 rounded-2xl bg-[#0B1E02] text-white p-6 sm:p-7 shadow-xl border border-[#1C6521]/60 relative overflow-hidden">
+            <div class="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-[#1C6521]/30"></div>
+            <div class="relative space-y-4">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-[#1C6521] flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                </div>
+                <h3 class="font-display font-extrabold text-lg sm:text-xl uppercase tracking-wide">Política de Calidad</h3>
+              </div>
+
+              <p class="text-xs sm:text-sm text-emerald-100/90 leading-relaxed">
+                Estamos comprometidos con la satisfacción de nuestras partes interesadas: un servicio ágil, oportuno y eficiente, procesos optimizados y productos con altos estándares de calidad, apoyados en la mejora continua.
+              </p>
+
+              <ul class="flex flex-wrap gap-2">
+                {['Transparencia', 'Comunicación', 'Satisfacción', 'Suministro', 'Mejora continua', 'Cumplimiento'].map((p) => (
+                  <li class="text-[11px] font-bold uppercase tracking-wider bg-white/10 border border-white/15 text-[#88D67C] px-3 py-1 rounded-full">{p}</li>
+                ))}
+              </ul>
+
+              <a href="/politica-de-calidad" class="inline-flex items-center gap-2 bg-jimaco-orange hover:bg-jimaco-orangeHover text-white font-display font-extrabold uppercase text-xs tracking-wider px-5 py-3 rounded-xl shadow-md transition-all">
+                Ver política y objetivos <span>→</span>
+              </a>
+            </div>
+          </div>
         </div>
 
         <!-- Right Column: 3 Horizontal Rows with Dark 3D Icons & Divider Lines -->

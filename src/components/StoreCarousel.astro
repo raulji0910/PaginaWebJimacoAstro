@@ -76,7 +76,14 @@ const formatCOP = (n: number) =>
     let resumeTimer: number | undefined;
     const SPEED = 0.45; // px por frame (~27 px/s)
 
-    const half = () => scroller.scrollWidth / 2;
+    // Rendimiento: el ancho se mide una vez (y al redimensionar), no en cada fotograma
+    let halfW = scroller.scrollWidth / 2;
+    const measure = () => { halfW = scroller.scrollWidth / 2; };
+    const half = () => halfW;
+    window.addEventListener('resize', measure, { passive: true });
+    window.addEventListener('load', measure, { once: true });
+    let onScreen = false;
+    let running = false;
     const wrap = () => {
       const h = half();
       if (scroller.scrollLeft >= h) scroller.scrollLeft -= h;
@@ -104,6 +111,7 @@ const formatCOP = (n: number) =>
 
     if (!reduce) {
       const tick = () => {
+        if (!onScreen || document.hidden) { running = false; return; }
         if (!paused) {
           pos += SPEED;
           scroller.scrollLeft = pos;
@@ -112,7 +120,9 @@ const formatCOP = (n: number) =>
         }
         requestAnimationFrame(tick);
       };
-      requestAnimationFrame(tick);
+      const start = () => { if (!running && onScreen && !document.hidden) { running = true; requestAnimationFrame(tick); } };
+      new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (onScreen) { measure(); start(); } }, { rootMargin: '100px 0px' }).observe(root);
+      document.addEventListener('visibilitychange', start);
     }
   }
 </script>

@@ -68,24 +68,9 @@ function createNotification(name: string, product: string) {
 }
 
 function showRandomNotification() {
-  const probability = Math.random();
-
-  if (probability < 0.35) {
-    // 35% de probabilidad: mostrar 2 o 3 notificaciones
-    const count = Math.random() < 0.5 ? 2 : 3;
-    for (let i = 0; i < count; i++) {
-      setTimeout(() => {
-        const name = getRandomName();
-        const product = getRandomProduct();
-        createNotification(name, product);
-      }, i * 250); // Delay de 250ms entre notificaciones
-    }
-  } else {
-    // 65% de probabilidad: mostrar 1 notificación
-    const name = getRandomName();
-    const product = getRandomProduct();
-    createNotification(name, product);
-  }
+  const container = document.getElementById('notifications-container');
+  if (container && container.childElementCount > 0) return;
+  createNotification(getRandomName(), getRandomProduct());
 }
 
 function scheduleNextNotification() {
