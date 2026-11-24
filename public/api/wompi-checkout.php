@@ -72,9 +72,6 @@ $params = [
     'customer-data:phone-number' => $phone,
     'customer-data:legal-id' => preg_replace('/[^0-9A-Za-z]/', '', $c['docNumber']),
     'customer-data:legal-id-type' => $docType,
-    'shipping-address:address-line-1' => $c['address'],
-    'shipping-address:country' => 'CO',
-    'shipping-address:phone-number' => $phone,
 ];
 
 echo json_encode(['checkoutUrl' => 'https://checkout.wompi.co/p/?' . http_build_query($params, '', '&', PHP_QUERY_RFC3986), 'reference' => $reference]);

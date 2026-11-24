@@ -66,15 +66,13 @@ export default function devWompi() {
             'amount-in-cents': String(cents),
             reference,
             'signature:integrity': signature,
-            'redirect-url': `http://localhost:4321/pago-exitoso`,
+            // Wompi rechaza (403) redirect-url locales; solo se envía si hay una URL pública en WOMPI_REDIRECT_URL.
+            ...(env.WOMPI_REDIRECT_URL ? { 'redirect-url': env.WOMPI_REDIRECT_URL } : {}),
             'customer-data:email': c.email,
             'customer-data:full-name': fullName,
             'customer-data:phone-number': phone,
             'customer-data:legal-id': String(c.docNumber).replace(/[^0-9A-Za-z]/g, ''),
             'customer-data:legal-id-type': docType,
-            'shipping-address:address-line-1': c.address,
-            'shipping-address:country': 'CO',
-            'shipping-address:phone-number': phone,
           });
           send(200, { checkoutUrl: `https://checkout.wompi.co/p/?${params}`, reference });
         });
