@@ -124,11 +124,11 @@ const discountPercent = product.originalPrice && product.originalPrice > product
       </div>
 
       <!-- Botones de Acción -->
-      <div class="grid grid-cols-5 gap-2">
+      <div class="grid grid-cols-1 gap-2">
         <!-- Botón Agregar al Carrito -->
         <button
           type="button"
-          class="add-to-cart-btn col-span-4 bg-jimaco-orange hover:bg-jimaco-orangeHover text-white font-display font-bold uppercase tracking-wider text-[11px] py-2.5 px-3 rounded-xl shadow-xs hover:shadow-md transition-all flex items-center justify-center gap-1.5 transform active:scale-95 cursor-pointer"
+          class="add-to-cart-btn bg-jimaco-orange hover:bg-jimaco-orangeHover text-white font-display font-bold uppercase tracking-wider text-[11px] py-2.5 px-3 rounded-xl shadow-xs hover:shadow-md transition-all flex items-center justify-center gap-1.5 transform active:scale-95 cursor-pointer"
           data-product={JSON.stringify(product)}
         >
           <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -136,19 +136,6 @@ const discountPercent = product.originalPrice && product.originalPrice > product
           </svg>
           <span>Agregar</span>
         </button>
-
-        <!-- Botón Cotizar Rápido por WhatsApp -->
-        <a
-          href={`https://wa.me/573123503397?text=Hola%20JIMACO,%20estoy%20interesado%20en%20cotizar%20el%20producto:%20*${encodeURIComponent(product.name)}*%20(SKU:%20${product.sku})`}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="col-span-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl flex items-center justify-center transition-colors border border-emerald-200/60 cursor-pointer"
-          title="Cotizar directo por WhatsApp"
-        >
-          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
-            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.669-.699c.969.586 1.761.882 2.791.882h.004c3.179 0 5.767-2.587 5.767-5.766.001-3.187-2.575-5.768-5.77-5.768zm3.376 8.163c-.144.405-.837.774-1.17.824-.312.045-.634.06-1.579-.331-.767-.318-1.572-.942-2.284-1.654-.712-.712-1.336-1.517-1.654-2.284-.391-.945-.376-1.267-.331-1.579.05-.333.419-1.026.824-1.17.135-.048.28-.063.409-.063.136 0 .273.003.391.01.12.007.28-.045.438.334.164.394.56 1.365.61 1.465.05.1.083.218.016.35-.067.133-.1.217-.199.333-.1.117-.21.261-.3.35-.1.1-.205.209-.088.409.117.2.52 1.026 1.114 1.556.767.683 1.414.894 1.614.994.2.1.317.083.434-.05.117-.133.5-.583.633-.783.133-.2.267-.167.45-.1.183.067 1.167.55 1.367.65.2.1.333.15.383.233.05.083.05.483-.094.888z"></path>
-          </svg>
-        </a>
       </div>
     </div>
   </div>
