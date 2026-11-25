@@ -5,6 +5,7 @@ import WhatsAppButton from '../components/WhatsAppButton.astro';
 import CartDrawer from '../components/CartDrawer.astro';
 import WelcomeTour from '../components/WelcomeTour.astro';
 import Animations from '../components/Animations.astro';
+import PriceSync from '../components/PriceSync.astro';
 
 interface Props {
   title: string;
@@ -43,6 +44,7 @@ const {
     {!isAdmin && <WhatsAppButton />}
     {!isAdmin && <CartDrawer />}
     {!isAdmin && <WelcomeTour />}
+    {!isAdmin && <PriceSync />}
 
     <!-- Global Media Connection Cleanup (Prevents LiteSpeed TCP Socket Lockups) -->
     <script is:inline>

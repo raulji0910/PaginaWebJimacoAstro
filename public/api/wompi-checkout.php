@@ -10,11 +10,13 @@ function fail($code, $msg) {
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail(405, 'Método no permitido');
 
+require __DIR__ . '/lib/catalog.php';
 $configFile = __DIR__ . '/wompi-config.php';
-$pricesFile = __DIR__ . '/prices.json';
-if (!file_exists($configFile) || !file_exists($pricesFile)) fail(500, 'Pagos no configurados');
+if (!file_exists($configFile)) fail(500, 'Pagos no configurados');
 $config = require $configFile;
-$prices = json_decode(file_get_contents($pricesFile), true);
+// Precios vigentes: los que maneja el panel admin (o los iniciales si nunca se editaron).
+$prices = jimaco_prices();
+if (!$prices) fail(500, 'Pagos no configurados');
 
 $body = json_decode(file_get_contents('php://input'), true);
 if (!is_array($body) || empty($body['items']) || empty($body['customer'])) fail(400, 'Solicitud inválida');
@@ -37,9 +39,9 @@ if (!$email) fail(400, 'Correo inválido');
 
 $docTypes = ['cc' => 'CC', 'nit' => 'NIT', 'ce' => 'CE', 'pasaporte' => 'PP'];
 $docType = $docTypes[strtolower($c['docType'] ?? '')] ?? null;
-if (!$docType || empty($c['docNumber']) || empty($c['name']) || empty($c['phone']) || empty($c['address'])) fail(400, 'Datos del cliente incompletos');
+if (!$docType || empty($c['docNumber']) || empty($c['name']) || empty($c['phone']) || empty($c['address']) || empty($c['city'])) fail(400, 'Datos del cliente incompletos');
 
-$fullName = trim(implode(' ', array_filter([$c['name'] ?? '', $c['secondName'] ?? '', $c['surname'] ?? '', $c['secondSurname'] ?? ''])));
+$fullName = trim((string)$c['name']);
 $phone = preg_replace('/\D/', '', $c['phone']);
 $cents = (int)round($total * 100);
 $reference = 'JIM-' . date('YmdHis') . '-' . strtoupper(bin2hex(random_bytes(3)));
@@ -57,6 +59,7 @@ file_put_contents("$dir/$reference.json", json_encode([
     'customer' => [
         'docType' => $docType, 'docNumber' => $c['docNumber'], 'name' => $fullName,
         'email' => $email, 'phone' => $phone, 'address' => $c['address'],
+        'city' => $c['city'], 'country' => $c['country'] ?: 'Colombia',
     ],
 ], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
 

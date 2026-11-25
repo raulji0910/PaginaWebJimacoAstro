@@ -46,11 +46,11 @@ export default function devWompi() {
           const c = body.customer || {};
           const docTypes = { cc: 'CC', nit: 'NIT', ce: 'CE', pasaporte: 'PP' };
           const docType = docTypes[String(c.docType || '').toLowerCase()];
-          if (!/^\S+@\S+\.\S+$/.test(c.email || '') || !docType || !c.docNumber || !c.name || !c.phone || !c.address) {
+          if (!/^\S+@\S+\.\S+$/.test(c.email || '') || !docType || !c.docNumber || !c.name || !c.phone || !c.address || !c.city) {
             return send(400, { error: 'Datos del cliente incompletos' });
           }
 
-          const fullName = [c.name, c.secondName, c.surname, c.secondSurname].filter(Boolean).join(' ');
+          const fullName = String(c.name).trim();
           const phone = String(c.phone).replace(/\D/g, '');
           const cents = Math.round(total * 100);
           const reference = `JIM-DEV-${Date.now()}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;

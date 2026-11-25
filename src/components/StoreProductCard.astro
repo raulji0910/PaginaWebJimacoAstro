@@ -103,7 +103,7 @@ const discountPercent = product.originalPrice && product.originalPrice > product
           </div>
         )}
         <div class="flex items-baseline gap-1.5">
-          <span class="text-xl sm:text-2xl font-extrabold text-jimaco-dark font-display">
+          <span class="text-xl sm:text-2xl font-extrabold text-jimaco-dark font-display" data-price-id={product.id}>
             {formatCOP(product.price)}
           </span>
           <span class="text-[10px] text-gray-500 font-medium">
@@ -131,7 +131,7 @@ const discountPercent = product.originalPrice && product.originalPrice > product
           class="add-to-cart-btn bg-jimaco-orange hover:bg-jimaco-orangeHover text-white font-display font-bold uppercase tracking-wider text-[11px] py-2.5 px-3 rounded-xl shadow-xs hover:shadow-md transition-all flex items-center justify-center gap-1.5 transform active:scale-95 cursor-pointer"
           data-product={JSON.stringify(product)}
         >
-          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="w-4 h-4 text-[#0B2A5B]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
           </svg>
           <span>Agregar</span>

@@ -1,0 +1,59 @@
+<!-- Actualiza los precios de la tienda con los que maneja el panel admin.
+     Si la consulta falla, se quedan los precios que trae la página al compilarse. -->
+<script>
+  const COP = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+  const CART_KEY = 'jimaco_cart_items_v1';
+  type PriceMap = Record<string, { name: string; price: number }>;
+
+  async function syncPrices() {
+    let prices: PriceMap;
+    try {
+      const r = await fetch('/api/prices.php', { cache: 'no-cache' });
+      if (!r.ok) return;
+      prices = await r.json();
+    } catch {
+      return;
+    }
+    if (!prices || typeof prices !== 'object') return;
+
+    // Precio visible en tarjetas y carrusel
+    document.querySelectorAll<HTMLElement>('[data-price-id]').forEach((el) => {
+      const p = prices[el.dataset.priceId ?? ''];
+      if (p) el.textContent = COP.format(p.price);
+    });
+
+    // Tarjetas de la tienda: atributo data-price
+    document.querySelectorAll<HTMLElement>('.product-card[data-id]').forEach((card) => {
+      const p = prices[card.dataset.id ?? ''];
+      if (p) card.dataset.price = String(p.price);
+    });
+
+    // Datos del producto que usan "Agregar" y la vista rápida
+    document.querySelectorAll<HTMLElement>('[data-product]').forEach((el) => {
+      try {
+        const prod = JSON.parse(el.dataset.product ?? '{}');
+        const p = prices[prod.id];
+        if (p && prod.price !== p.price) {
+          prod.price = p.price;
+          el.dataset.product = JSON.stringify(prod);
+        }
+      } catch {}
+    });
+
+    // Carrito guardado: se actualizan los precios de lo que ya está dentro
+    try {
+      const raw = localStorage.getItem(CART_KEY);
+      const items = raw ? JSON.parse(raw) : null;
+      if (Array.isArray(items)) {
+        let changed = false;
+        for (const it of items) {
+          const p = prices[it.id];
+          if (p && it.price !== p.price) { it.price = p.price; changed = true; }
+        }
+        if (changed) localStorage.setItem(CART_KEY, JSON.stringify(items));
+      }
+    } catch {}
+  }
+
+  syncPrices();
+</script>

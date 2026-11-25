@@ -15,7 +15,7 @@
           <!-- Encabezado del Carrito (shrink-0 para altura fija) -->
           <div class="px-5 py-4 bg-jimaco-dark text-white flex items-center justify-between border-b border-white/10 shrink-0">
             <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-full bg-jimaco-orange flex items-center justify-center text-white shadow-md shrink-0">
+              <div class="w-9 h-9 rounded-full bg-[#0B2A5B] flex items-center justify-center text-white shadow-md shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
                 </svg>
@@ -55,7 +55,7 @@
           <div class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-4 sm:p-5 space-y-3" id="cart-items-container">
             <!-- Renderizado dinámico vía JavaScript -->
             <div id="cart-empty-state" class="py-16 text-center">
-              <div class="w-20 h-20 mx-auto rounded-full bg-gray-100 flex items-center justify-center text-gray-400 mb-4">
+              <div class="w-20 h-20 mx-auto rounded-full bg-blue-50 flex items-center justify-center text-[#0B2A5B] mb-4">
                 <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
                 </svg>
@@ -107,7 +107,7 @@
                 type="button"
                 class="w-full bg-jimaco-orange hover:bg-jimaco-orangeHover text-white font-display font-extrabold uppercase tracking-wider text-xs sm:text-sm py-3 px-4 rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
-                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-4 h-4 text-[#0B2A5B]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
                 </svg>
                 <span>Continuar al pago</span>
@@ -118,7 +118,7 @@
                 <button
                   id="btn-clear-cart"
                   type="button"
-                  class="text-[11px] text-gray-400 hover:text-red-600 transition-colors inline-flex items-center gap-1 cursor-pointer"
+                  class="text-[11px] text-[#0B2A5B] hover:text-red-600 transition-colors inline-flex items-center gap-1 cursor-pointer"
                 >
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
@@ -187,6 +187,18 @@
                 <input id="form-address" type="text" placeholder="Calle 23 #25-06" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-jimaco-primary" />
               </div>
 
+              <!-- País y ciudad -->
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="text-xs font-bold text-gray-700 block mb-1">País *</label>
+                  <input id="form-country" type="text" value="Colombia" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-jimaco-primary" />
+                </div>
+                <div>
+                  <label class="text-xs font-bold text-gray-700 block mb-1">Ciudad *</label>
+                  <input id="form-city" type="text" placeholder="Bogotá" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-jimaco-primary" />
+                </div>
+              </div>
+
               <!-- Correo -->
               <div>
                 <label class="text-xs font-bold text-gray-700 block mb-1">Correo Electrónico *</label>
@@ -211,23 +223,9 @@
               </div>
 
               <!-- Nombre o Razón Social (cambia según tipo doc) -->
-              <div id="form-name-section" class="space-y-2">
-                <div>
-                  <label class="text-xs font-bold text-gray-700 block mb-1" id="label-name">Nombre *</label>
-                  <input id="form-name" type="text" placeholder="Juan" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-jimaco-primary" />
-                </div>
-                <div id="form-second-name-group">
-                  <label class="text-xs font-bold text-gray-700 block mb-1">Segundo Nombre <span class="font-normal text-gray-400">(opcional)</span></label>
-                  <input id="form-second-name" type="text" placeholder="Carlos" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-jimaco-primary" />
-                </div>
-                <div id="form-surname-group">
-                  <label class="text-xs font-bold text-gray-700 block mb-1">Apellido *</label>
-                  <input id="form-surname" type="text" placeholder="Pérez" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-jimaco-primary" />
-                </div>
-                <div id="form-second-surname-group">
-                  <label class="text-xs font-bold text-gray-700 block mb-1">Segundo Apellido <span class="font-normal text-gray-400">(opcional)</span></label>
-                  <input id="form-second-surname" type="text" placeholder="González" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-jimaco-primary" />
-                </div>
+              <div id="form-name-section">
+                <label class="text-xs font-bold text-gray-700 block mb-1" id="label-name">Nombre completo *</label>
+                <input id="form-name" type="text" placeholder="Juan Carlos Pérez González" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-jimaco-primary" />
               </div>
 
               <!-- Celular -->
@@ -259,7 +257,7 @@
           type="button"
           class="mt-5 w-full bg-jimaco-orange hover:bg-jimaco-orangeHover text-white font-display font-extrabold uppercase tracking-wider text-sm py-3.5 px-4 rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
         >
-          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+          <svg class="w-4 h-4 text-[#0B2A5B]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
           <span>Pagar en Línea con PSE / Tarjeta</span>
         </button>
       </div>
@@ -466,7 +464,7 @@
               <div>
                 <div class="flex items-start justify-between gap-1">
                   <span class="text-[10px] uppercase font-bold text-jimaco-primary tracking-wider truncate">${item.brand || 'JIMACO'}</span>
-                  <button class="cart-remove-btn text-gray-400 hover:text-red-600 transition-colors p-1 -mr-1 -mt-1 cursor-pointer shrink-0" data-id="${item.id}" title="Eliminar del carrito">
+                  <button class="cart-remove-btn text-[#0B2A5B] hover:text-red-600 transition-colors p-1 -mr-1 -mt-1 cursor-pointer shrink-0" data-id="${item.id}" title="Eliminar del carrito">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                     </svg>
@@ -896,14 +894,13 @@
 
           const customerData = {
             address: document.getElementById('form-address')?.value,
+            city: document.getElementById('form-city')?.value.trim() || '',
+            country: document.getElementById('form-country')?.value.trim() || '',
             email: document.getElementById('form-email')?.value,
             docType: document.getElementById('form-doc-type')?.value,
             docNumber: document.getElementById('form-doc-number')?.value,
             phone: document.getElementById('form-phone')?.value,
-            name: document.getElementById('form-name')?.value,
-            secondName: document.getElementById('form-second-name')?.value || '',
-            surname: document.getElementById('form-surname')?.value || '',
-            secondSurname: document.getElementById('form-second-surname')?.value || ''
+            name: document.getElementById('form-name')?.value.trim() || ''
           };
           window.JimacoCart.customerData = customerData;
 
@@ -978,14 +975,12 @@
       // VALIDACIÓN Y GESTIÓN DEL FORMULARIO DE CLIENTE
       const docTypeSelect = document.getElementById('form-doc-type');
       const labelName = document.getElementById('label-name');
-      const formNameGroup = document.getElementById('form-name-section');
-      const formSecondNameGroup = document.getElementById('form-second-name-group');
-      const formSurnameGroup = document.getElementById('form-surname-group');
-      const formSecondSurnameGroup = document.getElementById('form-second-surname-group');
 
       // Función para validar formulario
       function validateCustomerForm() {
         const address = document.getElementById('form-address')?.value.trim();
+        const city = document.getElementById('form-city')?.value.trim();
+        const country = document.getElementById('form-country')?.value.trim();
         const email = document.getElementById('form-email')?.value.trim();
         const docType = document.getElementById('form-doc-type')?.value;
         const docNumber = document.getElementById('form-doc-number')?.value.trim();
@@ -994,16 +989,9 @@
         const privacy = document.getElementById('form-privacy')?.checked;
         const dataTreatment = document.getElementById('form-data-treatment')?.checked;
 
-        let name = '';
-        if (docType === 'nit') {
-          name = document.getElementById('form-name')?.value.trim();
-        } else {
-          const firstName = document.getElementById('form-name')?.value.trim();
-          const surname = document.getElementById('form-surname')?.value.trim();
-          name = (firstName && surname) ? firstName + ' ' + surname : '';
-        }
+        const name = document.getElementById('form-name')?.value.trim();
 
-        const isValid = address && email && docType && docNumber && name && phone && terms && privacy && dataTreatment;
+        const isValid = address && city && country && email && docType && docNumber && name && phone && terms && privacy && dataTreatment;
 
         if (payBtn) {
           if (isValid) {
@@ -1028,26 +1016,15 @@
           if (labelDoc) labelDoc.textContent = isNIT ? 'NIT de la empresa *' : 'Número de Documento *';
           if (docNumberInput) docNumberInput.placeholder = isNIT ? '900123456-7' : '1234567890';
 
-          if (isNIT) {
-            // Mostrar solo "Razón Social"
-            if (labelName) labelName.textContent = 'Razón Social *';
-            if (formSecondNameGroup) formSecondNameGroup.classList.add('hidden');
-            if (formSurnameGroup) formSurnameGroup.classList.add('hidden');
-            if (formSecondSurnameGroup) formSecondSurnameGroup.classList.add('hidden');
-          } else {
-            // Mostrar campos de nombre desglosado
-            if (labelName) labelName.textContent = 'Nombre *';
-            if (formSecondNameGroup) formSecondNameGroup.classList.remove('hidden');
-            if (formSurnameGroup) formSurnameGroup.classList.remove('hidden');
-            if (formSecondSurnameGroup) formSecondSurnameGroup.classList.remove('hidden');
-          }
+          // Una sola casilla: "Razón Social" para NIT, "Nombre completo" para el resto
+          if (labelName) labelName.textContent = isNIT ? 'Razón Social *' : 'Nombre completo *';
 
           validateCustomerForm();
         });
       }
 
       // Event listeners para validación en tiempo real
-      ['form-address', 'form-email', 'form-doc-type', 'form-doc-number', 'form-name', 'form-second-name', 'form-surname', 'form-second-surname', 'form-phone', 'form-terms', 'form-privacy', 'form-data-treatment'].forEach(id => {
+      ['form-address', 'form-city', 'form-country', 'form-email', 'form-doc-type', 'form-doc-number', 'form-name', 'form-phone', 'form-terms', 'form-privacy', 'form-data-treatment'].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
           el.addEventListener('change', validateCustomerForm);
