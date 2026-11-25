@@ -46,12 +46,25 @@ import Layout from '../layouts/Layout.astro';
     }
   }
 
+  // Las transacciones de prueba viven en sandbox.wompi.co y las reales en production.wompi.co.
+  // Se consulta producción primero y, si no existe ahí, sandbox.
+  async function fetchTransaction(txId: string) {
+    for (const host of ['production.wompi.co', 'sandbox.wompi.co']) {
+      try {
+        const r = await fetch(`https://${host}/v1/transactions/${encodeURIComponent(txId)}`);
+        if (!r.ok) continue;
+        const j = await r.json();
+        if (j.data) return j.data;
+      } catch {}
+    }
+    return null;
+  }
+
   if (!id) {
     render('ERROR', '');
   } else {
-    fetch(`https://production.wompi.co/v1/transactions/${encodeURIComponent(id)}`)
-      .then((r) => r.json())
-      .then((j) => render(j.data?.status ?? 'ERROR', j.data?.reference ?? ''))
+    fetchTransaction(id)
+      .then((tx) => render(tx?.status ?? 'ERROR', tx?.reference ?? ''))
       .catch(() => render('ERROR', ''));
   }
 </script>
