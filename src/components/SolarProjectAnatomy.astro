@@ -287,7 +287,7 @@ const steps = [
     const stopAuto = () => { userTook = true; if (timer) window.clearInterval(timer); timer = undefined; };
     const startAuto = () => {
       if (reduce || userTook || timer) return;
-      timer = window.setInterval(() => show((current + 1) % total), 5000);
+      timer = window.setInterval(() => show((current + 1) % total), 2500);
     };
 
     [...pins, ...stepBtns].forEach((el) =>

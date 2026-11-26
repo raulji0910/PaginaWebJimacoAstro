@@ -15,7 +15,7 @@ const solarCatalogIds = [
   'accesorios-tuberia', 'reflector-solar', 'lampara-led-con-panel-solar', 'advertencia-fuente-de-potencia-fotovoltaica'
 ];
 const solarProducts = [
-  ...STORE.filter((p) => p.category === 'energia-solar').map((p) => ({ img: p.image, title: p.name, href: '/tienda' })),
+  ...STORE.filter((p) => p.category === 'energia-solar').map((p) => ({ img: p.image, title: p.name, href: `/tienda?producto=${p.id}` })),
   ...solarCatalogIds
     .map((id) => CATALOG.find((p) => p.id === id))
     .filter(Boolean)

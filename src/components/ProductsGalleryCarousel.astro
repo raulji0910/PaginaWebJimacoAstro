@@ -13,7 +13,7 @@ for (let i = 0; catalogMix.length < MAX_ITEMS - STORE.length && byGroup.some((l)
   byGroup.forEach((l) => { if (i < l.length && catalogMix.length < MAX_ITEMS - STORE.length) catalogMix.push(l[i]); });
 
 const items = [
-  ...STORE.map((p) => ({ img: p.image, alt: p.name, href: '/tienda' })),
+  ...STORE.map((p) => ({ img: p.image, alt: p.name, href: `/tienda?producto=${p.id}` })),
   ...catalogMix.map((p) => ({ img: p.image, alt: p.name, href: `/catalogo#info=${p.id}` }))
 ];
 ---

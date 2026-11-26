@@ -522,6 +522,13 @@ const countsByCategory = CATEGORIES.reduce((acc, cat) => {
           }
         });
       });
+
+      // Enlace desde los carruseles (/tienda?producto=id): abre directamente la ficha del producto
+      const wantedId = new URLSearchParams(location.search).get('producto');
+      if (wantedId) {
+        const trigger = document.querySelector(`.product-card[data-id="${CSS.escape(wantedId)}"] .quick-view-trigger-btn`);
+        if (trigger) setTimeout(() => trigger.click(), 300);
+      }
     }
 
     function applyFilters() {

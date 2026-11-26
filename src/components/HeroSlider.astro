@@ -12,7 +12,7 @@ const toPages = <T,>(items: T[]) => {
 
 // Tienda Virtual: todos los productos, destacados primero
 const storeAll = [...STORE.filter((p) => p.isFeatured), ...STORE.filter((p) => !p.isFeatured)];
-const storePages = toPages(storeAll.map((p) => ({ name: p.name, image: p.image, sub: formatCOP(p.price), href: '/tienda' })));
+const storePages = toPages(storeAll.map((p) => ({ name: p.name, image: p.image, sub: formatCOP(p.price), href: `/tienda?producto=${p.id}` })));
 
 // Rendimiento: la portada solo muestra una muestra del catálogo (el catálogo completo vive en /catalogo).
 const HERO_MAX_ITEMS = 24;
