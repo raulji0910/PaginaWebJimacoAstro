@@ -102,12 +102,12 @@ import Layout from '../../layouts/Layout.astro';
   const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 
   const STATUS: Record<string, [string, string]> = {
-    APPROVED: ['Aprobado', 'bg-emerald-100 text-emerald-700'],
-    PENDING: ['Pendiente', 'bg-amber-100 text-amber-700'],
-    PENDING_PAYMENT: ['Sin pagar', 'bg-gray-100 text-gray-600'],
-    DECLINED: ['Rechazado', 'bg-red-100 text-red-700'],
-    VOIDED: ['Anulado', 'bg-red-100 text-red-700'],
-    ERROR: ['Error', 'bg-red-100 text-red-700'],
+    APPROVED:        ['✅ Pagado',      'bg-emerald-100 text-emerald-700'],
+    PENDING:         ['⏳ En proceso',  'bg-amber-100 text-amber-700'],
+    PENDING_PAYMENT: ['🛒 Sin pagar',   'bg-gray-100 text-gray-500'],
+    DECLINED:        ['❌ Rechazado',   'bg-red-100 text-red-700'],
+    VOIDED:          ['↩️ Cancelado',   'bg-orange-100 text-orange-700'],
+    ERROR:           ['⚠️ Error',       'bg-red-100 text-red-700'],
   };
 
   async function api(path: string, opts: RequestInit = {}) {

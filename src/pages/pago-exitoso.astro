@@ -5,10 +5,11 @@ import Layout from '../layouts/Layout.astro';
 <Layout title="Resultado de Pago | JIMACO">
   <div class="min-h-[70vh] bg-gradient-to-b from-gray-50 to-white flex items-center justify-center px-4 py-16">
     <div class="max-w-md w-full text-center">
-      <div id="icon" class="w-20 h-20 mx-auto mb-6 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 text-4xl font-bold">…</div>
-      <h1 id="title" class="font-display font-extrabold text-3xl text-jimaco-dark mb-3">Verificando tu pago</h1>
+      <div id="icon" class="w-20 h-20 mx-auto mb-6 rounded-full bg-blue-100 flex items-center justify-center text-5xl">⏳</div>
+      <h1 id="title" class="font-display font-extrabold text-3xl text-jimaco-dark mb-3">Verificando tu pago…</h1>
       <p id="message" class="text-gray-600 mb-2">Un momento, estamos confirmando tu transacción con Wompi.</p>
-      <p id="ref" class="text-sm text-gray-500 mb-8"></p>
+      <p id="ref" class="text-sm text-gray-500 mb-2"></p>
+      <p id="countdown" class="text-xs text-gray-400 mb-6"></p>
       <div id="actions" class="space-y-3"></div>
     </div>
   </div>
@@ -16,38 +17,79 @@ import Layout from '../layouts/Layout.astro';
 
 <script>
   const params = new URLSearchParams(location.search);
-  const id = params.get('id');
+  const id     = params.get('id');
   const $ = (s: string) => document.getElementById(s)!;
 
   const btn = (href: string, label: string, primary: boolean) =>
-    `<a href="${href}" class="block ${primary ? 'bg-jimaco-primary hover:bg-jimaco-primaryDark text-white' : 'border-2 border-jimaco-primary text-jimaco-primary hover:bg-emerald-50'} font-display font-bold uppercase text-sm py-3 px-6 rounded-xl transition-all">${label}</a>`;
+    `<a href="${href}" class="block ${primary
+      ? 'bg-jimaco-primary hover:bg-jimaco-primaryDark text-white'
+      : 'border-2 border-jimaco-primary text-jimaco-primary hover:bg-emerald-50'
+    } font-display font-bold uppercase text-sm py-3 px-6 rounded-xl transition-all">${label}</a>`;
+
+  function redirectTo(path: string, delaySec: number) {
+    let t = delaySec;
+    $('countdown').textContent = `Volviendo al comercio en ${t}s…`;
+    const iv = setInterval(() => {
+      t--;
+      if (t <= 0) { clearInterval(iv); window.location.href = path; }
+      else $('countdown').textContent = `Volviendo al comercio en ${t}s…`;
+    }, 1000);
+  }
 
   function render(status: string, reference: string) {
-    $('ref').innerHTML = reference ? `Referencia: <span class="font-mono font-bold text-gray-700">${reference}</span>` : '';
+    $('ref').innerHTML = reference
+      ? `Referencia: <span class="font-mono font-bold text-gray-700">${reference}</span>`
+      : '';
+
     const icon = $('icon');
+
     if (status === 'APPROVED') {
-      icon.className = 'w-20 h-20 mx-auto mb-6 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 text-4xl font-bold';
-      icon.textContent = '✓';
+      icon.className = 'w-20 h-20 mx-auto mb-6 rounded-full bg-emerald-100 flex items-center justify-center text-5xl';
+      icon.textContent = '✅';
       $('title').textContent = '¡Pago exitoso!';
-      $('message').textContent = 'Tu pedido fue confirmado. Un asesor de JIMACO se comunicará contigo para coordinar la entrega.';
-      $('actions').innerHTML = btn('/tienda', 'Seguir comprando', true) + btn('/', 'Volver al inicio', false);
+      $('message').textContent = 'Tu pedido fue confirmado y registrado. Un asesor de JIMACO se comunicará contigo para coordinar la entrega.';
+      $('actions').innerHTML =
+        btn('/tienda', 'Volver al comercio', true) +
+        btn('/', 'Ir al inicio', false);
       try { localStorage.removeItem('jimaco_cart_items_v1'); } catch {}
+
     } else if (status === 'PENDING') {
+      icon.className = 'w-20 h-20 mx-auto mb-6 rounded-full bg-amber-100 flex items-center justify-center text-5xl';
+      icon.textContent = '⏳';
       $('title').textContent = 'Pago en proceso';
-      $('message').textContent = 'Tu banco aún está confirmando la transacción. Te avisaremos cuando se apruebe.';
-      $('actions').innerHTML = btn('/', 'Volver al inicio', false);
-    } else {
-      icon.className = 'w-20 h-20 mx-auto mb-6 rounded-full bg-red-100 flex items-center justify-center text-red-600 text-4xl font-bold';
-      icon.textContent = '✕';
-      $('title').textContent = 'El pago no se completó';
-      $('message').textContent = 'La transacción fue rechazada o cancelada. Tu carrito sigue guardado para que intentes de nuevo.';
-      $('actions').innerHTML = btn('/tienda', 'Volver a la tienda', true) +
+      $('message').textContent = 'Tu banco está confirmando la transacción. Te avisaremos cuando se apruebe.';
+      $('actions').innerHTML = btn('/tienda', 'Volver al comercio', false);
+
+    } else if (status === 'DECLINED') {
+      icon.className = 'w-20 h-20 mx-auto mb-6 rounded-full bg-red-100 flex items-center justify-center text-5xl';
+      icon.textContent = '❌';
+      $('title').textContent = 'Pago rechazado';
+      $('message').textContent = 'Tu pago fue rechazado. Tu carrito sigue guardado para que intentes de nuevo.';
+      $('actions').innerHTML =
+        btn('/tienda', 'Volver al comercio', true) +
         btn('https://wa.me/573123503397?text=Hola%20JIMACO,%20tuve%20un%20problema%20con%20mi%20pago', 'Escribir por WhatsApp', false);
+      redirectTo('/tienda', 5);
+
+    } else if (status === 'VOIDED') {
+      icon.className = 'w-20 h-20 mx-auto mb-6 rounded-full bg-gray-100 flex items-center justify-center text-5xl';
+      icon.textContent = '↩️';
+      $('title').textContent = 'Pago cancelado';
+      $('message').textContent = 'Cancelaste el pago. Tu carrito sigue guardado.';
+      $('actions').innerHTML = btn('/tienda', 'Volver al comercio', true);
+      redirectTo('/tienda', 4);
+
+    } else {
+      icon.className = 'w-20 h-20 mx-auto mb-6 rounded-full bg-red-100 flex items-center justify-center text-5xl';
+      icon.textContent = '⚠️';
+      $('title').textContent = 'No se pudo confirmar el pago';
+      $('message').textContent = 'No encontramos información de tu transacción. Si tu banco descontó el dinero, contáctanos.';
+      $('actions').innerHTML =
+        btn('/tienda', 'Volver al comercio', true) +
+        btn('https://wa.me/573123503397?text=Hola%20JIMACO,%20tuve%20un%20problema%20con%20mi%20pago', 'Escribir por WhatsApp', false);
+      redirectTo('/tienda', 6);
     }
   }
 
-  // Las transacciones de prueba viven en sandbox.wompi.co y las reales en production.wompi.co.
-  // Se consulta producción primero y, si no existe ahí, sandbox.
   async function fetchTransaction(txId: string) {
     for (const host of ['production.wompi.co', 'sandbox.wompi.co']) {
       try {
@@ -62,33 +104,31 @@ import Layout from '../layouts/Layout.astro';
 
   async function syncOrder(txId: string, reference: string) {
     try {
-      // Recuperar items y datos del cliente guardados antes de redirigir a Wompi
-      let items: any[] = [];
+      let items: any[]  = [];
       let customer: any = {};
       try {
-        const savedRef   = localStorage.getItem('jimaco_pending_ref') || '';
-        const savedItems = localStorage.getItem('jimaco_pending_items');
-        const savedCust  = localStorage.getItem('jimaco_pending_customer');
-        // Solo usar si la referencia coincide (o si no hay referencia guardada)
+        const savedRef  = localStorage.getItem('jimaco_pending_ref') || '';
+        const rawItems  = localStorage.getItem('jimaco_pending_items');
+        const rawCust   = localStorage.getItem('jimaco_pending_customer');
         if (!savedRef || savedRef === reference || !reference) {
-          if (savedItems) items    = JSON.parse(savedItems);
-          if (savedCust)  customer = JSON.parse(savedCust);
+          if (rawItems) items    = JSON.parse(rawItems);
+          if (rawCust)  customer = JSON.parse(rawCust);
         }
       } catch {}
 
       const qs = txId ? `id=${encodeURIComponent(txId)}` : `ref=${encodeURIComponent(reference)}`;
-      await fetch(`/api/sync-order.php?${qs}`, {
-        method: 'POST',
+      const r  = await fetch(`/api/sync-order.php?${qs}`, {
+        method:  'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items, customer }),
+        body:    JSON.stringify({ items, customer }),
       });
-
-      // Limpiar localStorage de pendientes solo si el pedido fue procesado
-      try {
-        localStorage.removeItem('jimaco_pending_ref');
-        localStorage.removeItem('jimaco_pending_items');
-        localStorage.removeItem('jimaco_pending_customer');
-      } catch {}
+      if (r.ok) {
+        try {
+          localStorage.removeItem('jimaco_pending_ref');
+          localStorage.removeItem('jimaco_pending_items');
+          localStorage.removeItem('jimaco_pending_customer');
+        } catch {}
+      }
     } catch {}
   }
 
@@ -100,6 +140,7 @@ import Layout from '../layouts/Layout.astro';
         const status = tx?.status ?? 'ERROR';
         const ref    = tx?.reference ?? '';
         render(status, ref);
+        // Registrar en el panel siempre (pagado, rechazado o pendiente)
         await syncOrder(id, ref);
       })
       .catch(() => render('ERROR', ''));
