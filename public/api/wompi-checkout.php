@@ -49,7 +49,9 @@ $signature = hash('sha256', $reference . $cents . 'COP' . $config['integrity_sec
 
 // Guardar el pedido fuera de la carpeta pública
 $dir = dirname($_SERVER['DOCUMENT_ROOT']) . '/jimaco-orders';
-if (!is_dir($dir)) @mkdir($dir, 0700, true);
+if (!is_dir($dir)) @mkdir($dir, 0750, true);
+if (!is_dir($dir)) $dir = $_SERVER['DOCUMENT_ROOT'] . '/jimaco-orders-data'; // fallback dentro de public_html
+if (!is_dir($dir)) @mkdir($dir, 0750, true);
 file_put_contents("$dir/$reference.json", json_encode([
     'reference' => $reference,
     'status' => 'PENDING_PAYMENT',

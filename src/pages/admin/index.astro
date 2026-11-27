@@ -140,7 +140,8 @@ import Layout from '../../layouts/Layout.astro';
     const { ok, data } = await api('orders.php');
     if (!ok) { $('orders-msg').textContent = data.error || 'No se pudieron cargar los pedidos.'; return; }
     const list: any[] = data.orders || [];
-    $('orders-msg').textContent = list.length ? `${list.length} pedido(s), más recientes primero.` : 'Todavía no hay pedidos.';
+    const dirInfo = data._dir ? ` · Carpeta: ${data._dir} (${data._count ?? 0} archivos)` : '';
+    $('orders-msg').textContent = list.length ? `${list.length} pedido(s), más recientes primero.${dirInfo}` : `Todavía no hay pedidos.${dirInfo}`;
     $('orders-body').innerHTML = list.map((o) => {
       const [label, cls] = STATUS[o.status] || [o.status, 'bg-gray-100 text-gray-600'];
       const fecha = o.created_at ? new Date(o.created_at).toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' }) : '';

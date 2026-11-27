@@ -41,7 +41,15 @@ if (!$tx) { echo json_encode(['ok' => false, 'status' => 'NOT_FOUND']); exit; }
 // Actualizar el archivo de pedido
 $orderRef = preg_replace('/[^A-Za-z0-9\-]/', '', $tx['reference'] ?? $ref);
 if ($orderRef) {
-    $dir  = dirname($_SERVER['DOCUMENT_ROOT']) . '/jimaco-orders';
+    $candidates = [
+        dirname($_SERVER['DOCUMENT_ROOT']) . '/jimaco-orders',
+        $_SERVER['DOCUMENT_ROOT'] . '/../jimaco-orders',
+        dirname(dirname($_SERVER['DOCUMENT_ROOT'])) . '/jimaco-orders',
+        $_SERVER['DOCUMENT_ROOT'] . '/jimaco-orders-data',
+    ];
+    $dir = $candidates[0];
+    foreach ($candidates as $c) { if (is_dir($c)) { $dir = $c; break; } }
+    if (!is_dir($dir)) @mkdir($dir, 0750, true);
     $file = "$dir/$orderRef.json";
     if (file_exists($file)) {
         $order = json_decode(file_get_contents($file), true);

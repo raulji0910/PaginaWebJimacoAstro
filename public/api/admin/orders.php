@@ -3,8 +3,22 @@
 require __DIR__ . '/../lib/auth.php';
 jimaco_require_admin();
 
-$dir = dirname($_SERVER['DOCUMENT_ROOT']) . '/jimaco-orders';
-$files = is_dir($dir) ? glob("$dir/*.json") : [];
+// Buscar el directorio jimaco-orders en varias ubicaciones posibles (cPanel varía)
+$candidates = [
+    dirname($_SERVER['DOCUMENT_ROOT']) . '/jimaco-orders',
+    $_SERVER['DOCUMENT_ROOT'] . '/../jimaco-orders',
+    dirname(dirname($_SERVER['DOCUMENT_ROOT'])) . '/jimaco-orders',
+];
+$dir = '';
+foreach ($candidates as $c) {
+    if (is_dir($c)) { $dir = $c; break; }
+}
+// Si no existe, intentar crear en la ubicación principal
+if (!$dir) {
+    $dir = $candidates[0];
+    @mkdir($dir, 0750, true);
+}
+$files = glob("$dir/*.json") ?: [];
 
 $orders = [];
 foreach ($files as $file) {
@@ -34,4 +48,4 @@ $list = array_map(fn($o) => [
     'items' => count($o['items'] ?? []),
 ], array_slice($orders, 0, 300));
 
-jimaco_json_out(200, ['orders' => $list]);
+jimaco_json_out(200, ['orders' => $list, '_dir' => $dir, '_count' => count($files)]);
