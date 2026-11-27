@@ -933,6 +933,15 @@
               throw new Error(data.error || 'Error al procesar pago');
             }
 
+            // Guardar items y referencia en localStorage para recuperar en pago-exitoso
+            try {
+              localStorage.setItem('jimaco_pending_ref', data.reference || '');
+              localStorage.setItem('jimaco_pending_items', JSON.stringify(
+                cart.map((i) => ({ id: i.id, name: i.name, quantity: i.quantity, price: i.price }))
+              ));
+              localStorage.setItem('jimaco_pending_customer', JSON.stringify(customerData));
+            } catch {}
+
             // Redirigir a Wompi Checkout
             window.location.href = data.checkoutUrl;
 

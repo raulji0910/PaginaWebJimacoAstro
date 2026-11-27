@@ -14,6 +14,10 @@ $ref   = preg_replace('/[^A-Za-z0-9\-]/', '', $_GET['ref'] ?? '');
 
 if (!$txId && !$ref) { http_response_code(400); echo json_encode(['error' => 'falta id o ref']); exit; }
 
+$body     = json_decode(file_get_contents('php://input'), true) ?: [];
+$bodyItems    = $body['items']    ?? [];
+$bodyCustomer = $body['customer'] ?? [];
+
 // Consultar Wompi (producción primero, luego sandbox)
 $tx = null;
 $isSandbox = false;
@@ -47,11 +51,34 @@ if ($orderRef) {
             $order['payment_method']        = $tx['payment_method_type'] ?? null;
             $order['sandbox']               = $isSandbox;
             $order['updated_at']            = date('c');
+            // Completar items si faltaban (venían del localStorage del cliente)
+            if (empty($order['items']) && !empty($bodyItems)) {
+                $order['items'] = $bodyItems;
+            }
+            // Completar customer si faltaban datos
+            if (!empty($bodyCustomer)) {
+                foreach (['address','city','country','email','phone','name','docType','docNumber'] as $k) {
+                    if (empty($order['customer'][$k]) && !empty($bodyCustomer[$k])) {
+                        $order['customer'][$k] = $bodyCustomer[$k];
+                    }
+                }
+            }
             file_put_contents($file, json_encode($order, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
         }
     } else {
-        // Pedido no existe aún (raro): crear registro mínimo para que aparezca en el panel
+        // Archivo de pedido no existe: crear desde datos de Wompi + localStorage del cliente
         if (!is_dir($dir)) @mkdir($dir, 0700, true);
+        $txCust = $tx['customer_data'] ?? [];
+        $mergedCustomer = [
+            'name'      => $bodyCustomer['name']       ?? $txCust['full_name']     ?? '',
+            'email'     => $bodyCustomer['email']      ?? $txCust['email']         ?? '',
+            'phone'     => $bodyCustomer['phone']      ?? $txCust['phone_number']  ?? '',
+            'docType'   => $bodyCustomer['docType']    ?? ($txCust['legal_id_type'] ?? ''),
+            'docNumber' => $bodyCustomer['docNumber']  ?? ($txCust['legal_id']     ?? ''),
+            'address'   => $bodyCustomer['address']    ?? '',
+            'city'      => $bodyCustomer['city']       ?? '',
+            'country'   => $bodyCustomer['country']    ?? 'Colombia',
+        ];
         file_put_contents($file, json_encode([
             'reference'              => $orderRef,
             'status'                 => $tx['status'],
@@ -61,12 +88,8 @@ if ($orderRef) {
             'created_at'             => date('c'),
             'updated_at'             => date('c'),
             'total'                  => ($tx['amount_in_cents'] ?? 0) / 100,
-            'items'                  => [],
-            'customer'               => [
-                'name'  => $tx['customer_data']['full_name']  ?? '',
-                'email' => $tx['customer_data']['email']      ?? '',
-                'phone' => $tx['customer_data']['phone_number'] ?? '',
-            ],
+            'items'                  => $bodyItems,
+            'customer'               => $mergedCustomer,
         ], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
     }
 }

@@ -198,7 +198,12 @@ import Layout from '../../layouts/Layout.astro';
           <p class="font-bold text-jimaco-dark mb-1">Productos${sandboxTag}</p>
           <ul class="list-disc pl-5 space-y-0.5">${items || '<li class="text-gray-400">Sin productos registrados</li>'}</ul>
           <p class="mt-2 font-bold">Total: ${money(Number(o.total) || 0)}</p>
-          ${o.wompi_transaction_id ? `<p class="text-xs text-gray-500 mt-1">Transacción Wompi: ${esc(o.wompi_transaction_id)}</p>` : ''}
+          ${o.wompi_transaction_id ? `
+            <p class="text-xs text-gray-500 mt-2">
+              <span class="font-semibold">Transacción #</span> <span class="font-mono">${esc(o.wompi_transaction_id)}</span>
+            </p>` : ''}
+          ${o.payment_method ? `<p class="text-xs text-gray-500">Método: ${esc(o.payment_method)}</p>` : ''}
+          ${o.updated_at ? `<p class="text-xs text-gray-400">Actualizado: ${new Date(o.updated_at).toLocaleString('es-CO', {dateStyle:'short',timeStyle:'short'})}</p>` : ''}
           <button type="button" class="sync-btn mt-3 text-xs bg-jimaco-primary hover:bg-jimaco-primaryDark text-white font-bold uppercase px-3 py-1.5 rounded-lg" data-ref="${esc(o.reference)}" data-txid="${esc(o.wompi_transaction_id || '')}">↻ Sincronizar estado desde Wompi</button>
         </div>
       </div></td>`;
