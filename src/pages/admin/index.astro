@@ -46,6 +46,15 @@ import Layout from '../../layouts/Layout.astro';
           <h2 class="font-display font-extrabold text-lg text-jimaco-dark">Pedidos</h2>
           <button id="orders-refresh" type="button" class="text-xs font-bold text-jimaco-primary hover:underline">Actualizar</button>
         </div>
+        <!-- Registrar transacción manual -->
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-4">
+          <p class="text-xs font-bold text-blue-800 mb-2">Registrar pedido por Transacción Wompi</p>
+          <div class="flex gap-2">
+            <input id="tx-input" type="text" placeholder="Transacción # (ej: 12258123-1795809587-25563)" class="flex-1 px-3 py-2 border border-blue-300 rounded-lg text-xs font-mono bg-white" />
+            <button id="tx-register-btn" type="button" class="bg-jimaco-primary hover:bg-jimaco-primaryDark text-white font-bold text-xs uppercase px-4 py-2 rounded-lg whitespace-nowrap">Registrar</button>
+          </div>
+          <p id="tx-msg" class="text-xs mt-2 text-blue-600"></p>
+        </div>
         <p id="orders-msg" class="text-sm text-gray-500 mb-3"></p>
         <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-x-auto">
           <table class="w-full text-sm">
@@ -212,6 +221,26 @@ import Layout from '../../layouts/Layout.astro';
   });
 
   $('orders-refresh').addEventListener('click', loadOrders);
+
+  // Registrar pedido manualmente por ID de transacción Wompi
+  $('tx-register-btn').addEventListener('click', async () => {
+    const txId = ($('tx-input') as HTMLInputElement).value.trim();
+    if (!txId) { $('tx-msg').textContent = 'Pega el número de transacción primero.'; return; }
+    $('tx-register-btn').setAttribute('disabled', '');
+    $('tx-msg').textContent = 'Consultando Wompi…';
+    try {
+      const r = await fetch(`/api/sync-order.php?id=${encodeURIComponent(txId)}`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}' });
+      const j = await r.json();
+      if (j.ok) {
+        $('tx-msg').textContent = `✓ Registrado: ${j.reference} — Estado: ${j.status}${j.sandbox ? ' (PRUEBA)' : ''}`;
+        ($('tx-input') as HTMLInputElement).value = '';
+        setTimeout(loadOrders, 500);
+      } else {
+        $('tx-msg').textContent = `No encontrado en Wompi (${txId}). Verifica el número.`;
+      }
+    } catch { $('tx-msg').textContent = 'Error de red.'; }
+    $('tx-register-btn').removeAttribute('disabled');
+  });
 
   // Productos
   let allProducts: { id: string; name: string; price: number }[] = [];
