@@ -60,11 +60,24 @@ import Layout from '../layouts/Layout.astro';
     return null;
   }
 
+  async function syncOrder(txId: string, reference: string) {
+    try {
+      const qs = txId ? `id=${encodeURIComponent(txId)}` : `ref=${encodeURIComponent(reference)}`;
+      await fetch(`/api/sync-order.php?${qs}`);
+    } catch {}
+  }
+
   if (!id) {
     render('ERROR', '');
   } else {
     fetchTransaction(id)
-      .then((tx) => render(tx?.status ?? 'ERROR', tx?.reference ?? ''))
+      .then(async (tx) => {
+        const status = tx?.status ?? 'ERROR';
+        const ref    = tx?.reference ?? '';
+        render(status, ref);
+        // Guardar/actualizar el pedido en el servidor para que aparezca en el panel de admin
+        await syncOrder(id, ref);
+      })
       .catch(() => render('ERROR', ''));
   }
 </script>

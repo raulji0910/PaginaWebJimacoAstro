@@ -144,17 +144,36 @@ import Layout from '../../layouts/Layout.astro';
     $('orders-body').innerHTML = list.map((o) => {
       const [label, cls] = STATUS[o.status] || [o.status, 'bg-gray-100 text-gray-600'];
       const fecha = o.created_at ? new Date(o.created_at).toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' }) : '';
+      const sandbox = o.sandbox ? '<span class="ml-1 text-[10px] font-bold bg-purple-100 text-purple-600 px-1.5 py-0.5 rounded">PRUEBA</span>' : '';
       return `<tr class="order-row border-t border-gray-100 hover:bg-gray-50 cursor-pointer" data-ref="${esc(o.reference)}">
         <td class="px-4 py-3 whitespace-nowrap">${esc(fecha)}</td>
         <td class="px-4 py-3 font-mono text-xs">${esc(o.reference)}</td>
         <td class="px-4 py-3">${esc(o.customer)}<div class="text-xs text-gray-500">${esc(o.email)}</div></td>
         <td class="px-4 py-3 text-right font-bold whitespace-nowrap">${money(Number(o.total) || 0)}</td>
-        <td class="px-4 py-3"><span class="text-[11px] font-bold px-2 py-1 rounded-full ${cls}">${label}</span></td>
+        <td class="px-4 py-3"><span class="text-[11px] font-bold px-2 py-1 rounded-full ${cls}">${label}</span>${sandbox}</td>
       </tr>`;
     }).join('');
   }
 
   $('orders-body').addEventListener('click', async (e) => {
+    // Botón sincronizar estado
+    const syncBtn = (e.target as HTMLElement).closest<HTMLButtonElement>('.sync-btn');
+    if (syncBtn) {
+      e.stopPropagation();
+      syncBtn.disabled = true;
+      syncBtn.textContent = 'Sincronizando…';
+      const txid = syncBtn.dataset.txid || '';
+      const ref  = syncBtn.dataset.ref || '';
+      const qs   = txid ? `id=${encodeURIComponent(txid)}` : `ref=${encodeURIComponent(ref)}`;
+      try {
+        const r = await fetch(`/api/sync-order.php?${qs}`);
+        const j = await r.json();
+        if (j.ok) { syncBtn.textContent = `✓ ${j.status}`; setTimeout(loadOrders, 800); }
+        else { syncBtn.textContent = 'No encontrado en Wompi'; syncBtn.disabled = false; }
+      } catch { syncBtn.textContent = 'Error de red'; syncBtn.disabled = false; }
+      return;
+    }
+    // Expandir / colapsar detalle
     const row = (e.target as HTMLElement).closest<HTMLElement>('.order-row');
     if (!row) return;
     const next = row.nextElementSibling as HTMLElement | null;
@@ -164,6 +183,7 @@ import Layout from '../../layouts/Layout.astro';
     const o = data.order;
     const c = o.customer || {};
     const items = (o.items || []).map((i: any) => `<li>${esc(i.quantity)} × ${esc(i.name)} — ${money(Number(i.price) * Number(i.quantity))}</li>`).join('');
+    const sandboxTag = o.sandbox ? '<span class="ml-2 text-[10px] font-bold bg-purple-100 text-purple-600 px-1.5 py-0.5 rounded">MODO PRUEBA</span>' : '';
     const detail = document.createElement('tr');
     detail.className = 'order-detail bg-gray-50';
     detail.innerHTML = `<td colspan="5" class="px-4 py-4 text-sm text-gray-700">
@@ -175,10 +195,11 @@ import Layout from '../../layouts/Layout.astro';
           <p>${esc(c.address)}, ${esc(c.city)}, ${esc(c.country)}</p>
         </div>
         <div>
-          <p class="font-bold text-jimaco-dark mb-1">Productos</p>
-          <ul class="list-disc pl-5 space-y-0.5">${items}</ul>
+          <p class="font-bold text-jimaco-dark mb-1">Productos${sandboxTag}</p>
+          <ul class="list-disc pl-5 space-y-0.5">${items || '<li class="text-gray-400">Sin productos registrados</li>'}</ul>
           <p class="mt-2 font-bold">Total: ${money(Number(o.total) || 0)}</p>
           ${o.wompi_transaction_id ? `<p class="text-xs text-gray-500 mt-1">Transacción Wompi: ${esc(o.wompi_transaction_id)}</p>` : ''}
+          <button type="button" class="sync-btn mt-3 text-xs bg-jimaco-primary hover:bg-jimaco-primaryDark text-white font-bold uppercase px-3 py-1.5 rounded-lg" data-ref="${esc(o.reference)}" data-txid="${esc(o.wompi_transaction_id || '')}">↻ Sincronizar estado desde Wompi</button>
         </div>
       </div></td>`;
     row.after(detail);
