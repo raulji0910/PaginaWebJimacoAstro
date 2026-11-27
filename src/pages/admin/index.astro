@@ -230,15 +230,16 @@ import Layout from '../../layouts/Layout.astro';
     $('tx-msg').textContent = 'Consultando Wompi…';
     try {
       const r = await fetch(`/api/sync-order.php?id=${encodeURIComponent(txId)}`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}' });
-      const j = await r.json();
+      let j: any = {};
+      try { j = await r.json(); } catch { $('tx-msg').textContent = `Error del servidor (${r.status}): la respuesta no es JSON. ¿Está sync-order.php en el servidor?`; $('tx-register-btn').removeAttribute('disabled'); return; }
       if (j.ok) {
         $('tx-msg').textContent = `✓ Registrado: ${j.reference} — Estado: ${j.status}${j.sandbox ? ' (PRUEBA)' : ''}`;
         ($('tx-input') as HTMLInputElement).value = '';
         setTimeout(loadOrders, 500);
       } else {
-        $('tx-msg').textContent = `No encontrado en Wompi (${txId}). Verifica el número.`;
+        $('tx-msg').textContent = `No encontrado en Wompi: ${j.error || 'transacción no existe'}`;
       }
-    } catch { $('tx-msg').textContent = 'Error de red.'; }
+    } catch (err: any) { $('tx-msg').textContent = `Error de red: ${err?.message || err}`; }
     $('tx-register-btn').removeAttribute('disabled');
   });
 

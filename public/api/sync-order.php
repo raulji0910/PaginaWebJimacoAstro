@@ -1,13 +1,9 @@
 <?php
 // Sincroniza el estado de un pedido consultando la API de Wompi (sandbox o producción).
-// Llamado por pago-exitoso cuando el webhook no actualizó aún (común en sandbox).
+// Llamado por pago-exitoso o por el panel admin manualmente.
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('Access-Control-Allow-Origin: *');
-
-$configFile = __DIR__ . '/wompi-config.php';
-if (!file_exists($configFile)) { http_response_code(500); echo json_encode(['error' => 'no config']); exit; }
-$config = require $configFile;
 
 $txId  = preg_replace('/[^A-Za-z0-9\-]/', '', $_GET['id'] ?? '');
 $ref   = preg_replace('/[^A-Za-z0-9\-]/', '', $_GET['ref'] ?? '');
