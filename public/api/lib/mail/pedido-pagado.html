@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<title>Confirmación de pago - JIMACO SAS</title>
+<style>
+  @media only screen and (max-width: 620px) {
+    .container { width: 100% !important; }
+    .px { padding-left: 20px !important; padding-right: 20px !important; }
+    .h1 { font-size: 22px !important; }
+  }
+</style>
+</head>
+<body style="margin:0; padding:0; background-color:#F3F6F1;">
+<!-- Preencabezado: se ve en la bandeja de entrada, oculto en el cuerpo -->
+<div style="display:none; max-height:0; overflow:hidden; mso-hide:all; font-size:1px; line-height:1px; color:#F3F6F1; opacity:0;">{{PREHEADER}}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F3F6F1;">
+  <tr>
+    <td align="center" style="padding:24px 12px;">
+      <table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px; max-width:600px; background-color:#FFFFFF; border-radius:12px; overflow:hidden;">
+        <!-- Encabezado con el logo del sitio (incrustado en el correo, no se carga de internet) -->
+        <tr>
+          <td class="px" style="background-color:#FFFFFF; padding:20px 32px; border-bottom:1px solid #E1E8DF;">
+            <img src="{{LOGO_SRC}}" width="154" height="93" alt="JIMACO - Engranando futuro juntos" style="display:block; width:154px; height:auto; border:0; outline:none; text-decoration:none; font-family:Arial, Helvetica, sans-serif; font-size:20px; font-weight:bold; color:#1C6521;">
+          </td>
+        </tr>
+        <tr><td style="height:4px; line-height:4px; font-size:0; background-color:#FF6A1C;">&nbsp;</td></tr>
+
+        <!-- Mensaje principal -->
+        <tr>
+          <td class="px" style="padding:32px 32px 8px;">
+            <p style="margin:0 0 12px; display:inline-block; padding:6px 12px; border-radius:999px; background-color:#E7F4E4; font-family:Arial, Helvetica, sans-serif; font-size:12px; font-weight:bold; color:#1C6521;">&#10003; Pago aprobado</p>
+            <h1 class="h1" style="margin:0 0 16px; font-family:Arial, Helvetica, sans-serif; font-size:26px; line-height:1.25; color:#0B1E02;">¡Gracias por tu compra, {{NOMBRE}}!</h1>
+            <p style="margin:0 0 8px; font-family:Arial, Helvetica, sans-serif; font-size:15px; line-height:1.6; color:#33403A;">Tu pago fue <strong>aprobado por Wompi</strong> y tu pedido quedó registrado en JIMACO SAS.</p>
+          </td>
+        </tr>
+
+        <!-- Resumen del pedido -->
+        <tr>
+          <td class="px" style="padding:16px 32px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #E1E8DF; border-radius:10px;">
+              <tr>
+                <td style="padding:16px 20px; border-bottom:1px solid #E1E8DF; font-family:Arial, Helvetica, sans-serif; font-size:13px; color:#63716A;">Referencia del pedido</td>
+                <td align="right" style="padding:16px 20px; border-bottom:1px solid #E1E8DF; font-family:'Courier New', Courier, monospace; font-size:13px; font-weight:bold; color:#0B1E02; word-break:break-all;">{{REFERENCIA}}</td>
+              </tr>
+              <tr>
+                <td style="padding:16px 20px; font-family:Arial, Helvetica, sans-serif; font-size:13px; color:#63716A;">Total pagado</td>
+                <td align="right" style="padding:16px 20px; font-family:Arial, Helvetica, sans-serif; font-size:20px; font-weight:bold; color:#1C6521;">{{MONTO}} COP</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- Productos -->
+        <tr>
+          <td class="px" style="padding:8px 32px 8px;">
+            <p style="margin:0 0 8px; font-family:Arial, Helvetica, sans-serif; font-size:14px; font-weight:bold; color:#0B1E02;">Productos</p>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              {{PRODUCTOS}}
+            </table>
+          </td>
+        </tr>
+
+        <!-- Próximo paso -->
+        <tr>
+          <td class="px" style="padding:16px 32px 24px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FFF4EC; border-radius:10px;">
+              <tr>
+                <td style="padding:16px 20px; font-family:Arial, Helvetica, sans-serif; font-size:14px; line-height:1.6; color:#5A3A1F;">Un asesor de JIMACO se comunicará contigo para coordinar la entrega de tu pedido.</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- Volver a comprar -->
+        <tr>
+          <td align="center" class="px" style="padding:0 32px 32px;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td align="center" bgcolor="#FF6A1C" style="border-radius:10px; background-color:#FF6A1C;">
+                  <a href="{{URL_TIENDA}}" target="_blank" style="display:inline-block; padding:14px 28px; font-family:Arial, Helvetica, sans-serif; font-size:15px; font-weight:bold; color:#FFFFFF; text-decoration:none; border-radius:10px;">¿Quieres volver a comprar?</a>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- Contacto comercial -->
+        <tr>
+          <td class="px" style="padding:20px 32px 28px; background-color:#0B1E02;">
+            <p style="margin:0 0 8px; font-family:Arial, Helvetica, sans-serif; font-size:13px; font-weight:bold; color:#FFFFFF;">¿Tienes preguntas? Escríbenos</p>
+            <p style="margin:0; font-family:Arial, Helvetica, sans-serif; font-size:13px; line-height:1.8; color:#B9C6BC;">
+              WhatsApp: <a href="https://wa.me/573123503397" style="color:#7BBE6F; text-decoration:none;">+57 312 350 3397</a> &middot; <a href="https://wa.me/573158964700" style="color:#7BBE6F; text-decoration:none;">315 896 4700</a><br>
+              Correo: <a href="mailto:ventas@jimaco.com.co" style="color:#7BBE6F; text-decoration:none;">ventas@jimaco.com.co</a><br>
+              Cl. 23 #25-06, Samper Mendoza, Bogotá, Colombia<br>
+              <a href="https://www.jimaco.com.co" style="color:#7BBE6F; text-decoration:none;">www.jimaco.com.co</a>
+            </p>
+          </td>
+        </tr>
+      </table>
+      <p style="margin:16px 0 0; font-family:Arial, Helvetica, sans-serif; font-size:11px; color:#8A968F;">Recibes este correo porque realizaste una compra en la tienda en línea de JIMACO SAS.</p>
+    </td>
+  </tr>
+</table>
+</body>
+</html>
+<!--ITEM
+<tr>
+  <td style="padding:10px 0; border-bottom:1px solid #EEF2EC; font-family:Arial, Helvetica, sans-serif; font-size:14px; line-height:1.4; color:#33403A;">{{PRODUCTO}}</td>
+  <td align="right" width="70" style="padding:10px 0; border-bottom:1px solid #EEF2EC; font-family:Arial, Helvetica, sans-serif; font-size:14px; font-weight:bold; color:#0B1E02; white-space:nowrap;">x {{CANTIDAD}}</td>
+</tr>
+ITEM-->

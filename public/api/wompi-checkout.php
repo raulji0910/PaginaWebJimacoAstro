@@ -11,6 +11,7 @@ function fail($code, $msg) {
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail(405, 'Método no permitido');
 
 require __DIR__ . '/lib/catalog.php';
+require_once __DIR__ . '/lib/storage.php';
 $configFile = __DIR__ . '/wompi-config.php';
 if (!file_exists($configFile)) fail(500, 'Pagos no configurados');
 $config = require $configFile;
@@ -39,7 +40,9 @@ if (!$email) fail(400, 'Correo inválido');
 
 $docTypes = ['cc' => 'CC', 'nit' => 'NIT', 'ce' => 'CE', 'pasaporte' => 'PP'];
 $docType = $docTypes[strtolower($c['docType'] ?? '')] ?? null;
-if (!$docType || empty($c['docNumber']) || empty($c['name']) || empty($c['phone']) || empty($c['address']) || empty($c['city'])) fail(400, 'Datos del cliente incompletos');
+$docNumber = trim((string)($c['docNumber'] ?? ''));
+if (!$docType || !preg_match('/^\d+$/', $docNumber)) fail(400, 'El número de identificación debe contener solo números');
+if (empty($c['name']) || empty($c['phone']) || empty($c['address']) || empty($c['city'])) fail(400, 'Datos del cliente incompletos');
 
 $fullName = trim((string)$c['name']);
 $phone = preg_replace('/\D/', '', $c['phone']);
@@ -48,9 +51,9 @@ $reference = 'JIM-' . date('YmdHis') . '-' . strtoupper(bin2hex(random_bytes(3))
 $signature = hash('sha256', $reference . $cents . 'COP' . $config['integrity_secret']);
 
 // Guardar el pedido fuera de la carpeta pública
-$dir = dirname($_SERVER['DOCUMENT_ROOT']) . '/jimaco-orders';
+$dir = jimaco_staging_path('jimaco-orders') ?? (dirname($_SERVER['DOCUMENT_ROOT']) . '/jimaco-orders');
 if (!is_dir($dir)) @mkdir($dir, 0750, true);
-if (!is_dir($dir)) $dir = $_SERVER['DOCUMENT_ROOT'] . '/jimaco-orders-data'; // fallback dentro de public_html
+if (!is_dir($dir) && !jimaco_is_staging()) $dir = $_SERVER['DOCUMENT_ROOT'] . '/jimaco-orders-data'; // fallback (solo producción)
 if (!is_dir($dir)) @mkdir($dir, 0750, true);
 file_put_contents("$dir/$reference.json", json_encode([
     'reference' => $reference,
@@ -59,7 +62,7 @@ file_put_contents("$dir/$reference.json", json_encode([
     'total' => $total,
     'items' => $lines,
     'customer' => [
-        'docType' => $docType, 'docNumber' => $c['docNumber'], 'name' => $fullName,
+        'docType' => $docType, 'docNumber' => $docNumber, 'name' => $fullName,
         'email' => $email, 'phone' => $phone, 'address' => $c['address'],
         'city' => $c['city'], 'country' => $c['country'] ?: 'Colombia',
     ],
@@ -75,7 +78,7 @@ $params = [
     'customer-data:email' => $email,
     'customer-data:full-name' => $fullName,
     'customer-data:phone-number' => $phone,
-    'customer-data:legal-id' => preg_replace('/[^0-9A-Za-z]/', '', $c['docNumber']),
+    'customer-data:legal-id' => $docNumber,
     'customer-data:legal-id-type' => $docType,
 ];
 

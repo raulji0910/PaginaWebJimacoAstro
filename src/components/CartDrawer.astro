@@ -219,7 +219,8 @@
               <!-- Número de Documento -->
               <div>
                 <label id="label-doc-number" class="text-xs font-bold text-gray-700 block mb-1">Número de Documento *</label>
-                <input id="form-doc-number" type="text" placeholder="1234567890" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-jimaco-primary" />
+                <input id="form-doc-number" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="20" autocomplete="off" placeholder="1234567890" aria-describedby="doc-number-hint" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-jimaco-primary" />
+                <p id="doc-number-hint" class="mt-1 text-[11px] text-gray-500">Ingresa solo números, sin puntos, espacios ni guiones.</p>
               </div>
 
               <!-- Nombre o Razón Social (cambia según tipo doc) -->
@@ -260,6 +261,7 @@
           <svg class="w-4 h-4 text-[#0B2A5B]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
           <span>Pagar en Línea con PSE / Tarjeta</span>
         </button>
+        <p id="checkout-error" role="alert" class="hidden mt-3 text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2"></p>
       </div>
 
     </div>
@@ -395,7 +397,8 @@
     function getCart() {
       try {
         const stored = localStorage.getItem(STORAGE_KEY);
-        return stored ? JSON.parse(stored) : [];
+        // Productos que pasaron a solo cotización se descartan de carritos guardados.
+        return stored ? JSON.parse(stored).filter(item => item.id !== 'varillas-copperweld') : [];
       } catch (e) {
         return [];
       }
@@ -887,10 +890,21 @@
             alert('Tu carrito está vacío');
             return;
           }
+          if (payBtn.dataset.busy === '1') return;
+          const errorBox = document.getElementById('checkout-error');
           if (!validateCustomerForm()) {
-            alert('Completa todos los datos y acepta los términos para continuar');
+            const missing = missingFields();
+            if (errorBox) {
+              errorBox.textContent = `Para continuar falta: ${missing.map((f) => f.label).join(', ')}.`;
+              errorBox.classList.remove('hidden');
+              errorBox.dataset.type = 'form';
+            }
+            document.getElementById(missing[0]?.id)?.focus();
             return;
           }
+          if (errorBox) { errorBox.textContent = ''; errorBox.classList.add('hidden'); delete errorBox.dataset.type; }
+          payBtn.dataset.busy = '1';
+          payBtn.setAttribute('disabled', '');
 
           const customerData = {
             address: document.getElementById('form-address')?.value,
@@ -927,10 +941,11 @@
               })
             });
 
-            const data = await response.json();
+            let data = {};
+            try { data = await response.json(); } catch {}
 
             if (!response.ok || !data.checkoutUrl) {
-              throw new Error(data.error || 'Error al procesar pago');
+              throw new Error(data.error || `El servidor no pudo iniciar el pago (código ${response.status}).`);
             }
 
             // Guardar items y referencia en localStorage para recuperar en pago-exitoso
@@ -947,12 +962,29 @@
 
           } catch (error) {
             console.error('Checkout error:', error);
-            if (checkoutContent) checkoutContent.classList.remove('hidden');
+            // Cerrar el indicador de carga y el modal, y dejar el botón listo para reintentar.
             if (checkoutLoading) checkoutLoading.classList.add('hidden');
-            alert('Error al procesar el pago. Intenta nuevamente.');
+            if (checkoutContent) checkoutContent.classList.remove('hidden');
+            checkoutModal.classList.add('hidden');
+            checkoutModal.classList.remove('flex');
+            const msg = error instanceof TypeError
+              ? 'No hay conexión con el servidor. Revisa tu conexión e intenta nuevamente.'
+              : (error && error.message) || 'No se pudo iniciar el pago.';
+            if (errorBox) { errorBox.textContent = `${msg} Puedes intentarlo de nuevo.`; errorBox.classList.remove('hidden'); }
+            else alert(msg);
+            delete payBtn.dataset.busy;
+            payBtn.removeAttribute('disabled');
           }
         });
       }
+
+      // Al volver con «Atrás» desde Wompi la página puede salir de la caché: dejar el botón y el modal listos.
+      window.addEventListener('pageshow', (e) => {
+        if (!e.persisted || !payBtn) return;
+        delete payBtn.dataset.busy;
+        payBtn.removeAttribute('disabled');
+        if (checkoutModal) { checkoutModal.classList.add('hidden'); checkoutModal.classList.remove('flex'); }
+      });
 
       if (closeCheckoutModal && checkoutModal) {
         closeCheckoutModal.addEventListener('click', () => {
@@ -985,31 +1017,36 @@
       const docTypeSelect = document.getElementById('form-doc-type');
       const labelName = document.getElementById('label-name');
 
-      // Función para validar formulario
+      // Datos que faltan o no son válidos, en el orden en que aparecen en el formulario
+      function missingFields() {
+        const value = (id) => document.getElementById(id)?.value.trim() || '';
+        const checked = (id) => !!document.getElementById(id)?.checked;
+        return [
+          ['form-address', 'dirección', value('form-address')],
+          ['form-country', 'país', value('form-country')],
+          ['form-city', 'ciudad', value('form-city')],
+          ['form-email', 'correo válido', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value('form-email'))],
+          ['form-doc-number', 'número de documento (solo números)', /^\d+$/.test(value('form-doc-number'))],
+          ['form-name', document.getElementById('form-doc-type')?.value === 'nit' ? 'razón social' : 'nombre completo', value('form-name')],
+          ['form-phone', 'número de celular', value('form-phone')],
+          ['form-terms', 'aceptar los Términos y Condiciones', checked('form-terms')],
+          ['form-privacy', 'aceptar la Política de Privacidad', checked('form-privacy')],
+          ['form-data-treatment', 'autorizar el Tratamiento de Datos', checked('form-data-treatment')]
+        ].filter(([, , ok]) => !ok).map(([id, label]) => ({ id, label }));
+      }
+
+      // El botón nunca se deshabilita por el formulario: un botón deshabilitado no recibe el clic
+      // y el comprador no se entera de qué falta. Solo se atenúa mientras haya datos pendientes.
       function validateCustomerForm() {
-        const address = document.getElementById('form-address')?.value.trim();
-        const city = document.getElementById('form-city')?.value.trim();
-        const country = document.getElementById('form-country')?.value.trim();
-        const email = document.getElementById('form-email')?.value.trim();
-        const docType = document.getElementById('form-doc-type')?.value;
-        const docNumber = document.getElementById('form-doc-number')?.value.trim();
-        const phone = document.getElementById('form-phone')?.value.trim();
-        const terms = document.getElementById('form-terms')?.checked;
-        const privacy = document.getElementById('form-privacy')?.checked;
-        const dataTreatment = document.getElementById('form-data-treatment')?.checked;
+        const missing = missingFields();
+        const isValid = missing.length === 0;
+        if (payBtn) payBtn.classList.toggle('opacity-50', !isValid);
 
-        const name = document.getElementById('form-name')?.value.trim();
-
-        const isValid = address && city && country && email && docType && docNumber && name && phone && terms && privacy && dataTreatment;
-
-        if (payBtn) {
-          if (isValid) {
-            payBtn.disabled = false;
-            payBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-          } else {
-            payBtn.disabled = true;
-            payBtn.classList.add('opacity-50', 'cursor-not-allowed');
-          }
+        // Si el aviso de datos faltantes está visible, se mantiene al día
+        const box = document.getElementById('checkout-error');
+        if (box && box.dataset.type === 'form') {
+          if (isValid) { box.classList.add('hidden'); delete box.dataset.type; }
+          else box.textContent = `Para continuar falta: ${missing.map((f) => f.label).join(', ')}.`;
         }
 
         return isValid;
@@ -1028,6 +1065,14 @@
           // Una sola casilla: "Razón Social" para NIT, "Nombre completo" para el resto
           if (labelName) labelName.textContent = isNIT ? 'Razón Social *' : 'Nombre completo *';
 
+          validateCustomerForm();
+        });
+      }
+
+      const docNumberField = document.getElementById('form-doc-number');
+      if (docNumberField) {
+        docNumberField.addEventListener('input', () => {
+          docNumberField.value = docNumberField.value.replace(/\D/g, '').slice(0, 20);
           validateCustomerForm();
         });
       }

@@ -55,13 +55,17 @@ import Layout from '../../layouts/Layout.astro';
           </div>
           <p id="tx-msg" class="text-xs mt-2 text-blue-600"></p>
         </div>
+        <label class="block mb-3">
+          <span class="text-xs font-bold text-gray-600">Buscar pedido o ID de transacción Wompi</span>
+          <input id="orders-search" type="search" placeholder="Escribe la referencia o el ID de Wompi" class="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+        </label>
         <p id="orders-msg" class="text-sm text-gray-500 mb-3"></p>
         <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-x-auto">
           <table class="w-full text-sm">
             <thead class="bg-gray-50 text-left text-xs uppercase text-gray-500">
               <tr>
                 <th class="px-4 py-3">Fecha</th>
-                <th class="px-4 py-3">Referencia</th>
+                <th class="px-4 py-3">Pedido / ID Wompi</th>
                 <th class="px-4 py-3">Cliente</th>
                 <th class="px-4 py-3 text-right">Total</th>
                 <th class="px-4 py-3">Estado</th>
@@ -69,6 +73,11 @@ import Layout from '../../layouts/Layout.astro';
             </thead>
             <tbody id="orders-body"></tbody>
           </table>
+        </div>
+        <div class="flex items-center justify-between gap-3 mt-3">
+          <button id="orders-prev" type="button" class="px-3 py-2 rounded-lg border border-gray-300 text-sm font-bold disabled:opacity-40">Anterior</button>
+          <p id="orders-pagination" class="text-xs text-gray-500 text-center"></p>
+          <button id="orders-next" type="button" class="px-3 py-2 rounded-lg border border-gray-300 text-sm font-bold disabled:opacity-40">Siguiente</button>
         </div>
       </section>
 
@@ -102,12 +111,12 @@ import Layout from '../../layouts/Layout.astro';
   const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 
   const STATUS: Record<string, [string, string]> = {
-    APPROVED:        ['✅ Pagado',      'bg-emerald-100 text-emerald-700'],
-    PENDING:         ['⏳ En proceso',  'bg-amber-100 text-amber-700'],
-    PENDING_PAYMENT: ['🛒 Sin pagar',   'bg-gray-100 text-gray-500'],
-    DECLINED:        ['❌ Rechazado',   'bg-red-100 text-red-700'],
-    VOIDED:          ['↩️ Cancelado',   'bg-orange-100 text-orange-700'],
-    ERROR:           ['⚠️ Error',       'bg-red-100 text-red-700'],
+    APPROVED:        ['PAGADO',     'bg-emerald-100 text-emerald-700'],
+    DECLINED:        ['INCORRECTO', 'bg-red-100 text-red-700'],
+    ERROR:           ['INCORRECTO', 'bg-red-100 text-red-700'],
+    VOIDED:          ['CANCELADO',  'bg-orange-100 text-orange-700'],
+    PENDING:         ['PENDIENTE',  'bg-amber-100 text-amber-700'],
+    PENDING_PAYMENT: ['PENDIENTE',  'bg-amber-100 text-amber-700'],
   };
 
   async function api(path: string, opts: RequestInit = {}) {
@@ -144,26 +153,49 @@ import Layout from '../../layouts/Layout.astro';
   document.querySelectorAll<HTMLElement>('.tab-btn').forEach((b) => b.addEventListener('click', () => selectTab(b.dataset.tab!)));
 
   // Pedidos
+  let ordersPage = 1;
+  const ordersPerPage = 5;
+  let ordersPages = 1;
+  let ordersRequest = 0;
+  let ordersSearchTimer: ReturnType<typeof setTimeout> | undefined;
+
   async function loadOrders() {
+    const requestId = ++ordersRequest;
     $('orders-msg').textContent = 'Cargando pedidos…';
-    const { ok, data } = await api('orders.php');
+    const params = new URLSearchParams({ page: String(ordersPage), per_page: String(ordersPerPage) });
+    const query = ($('orders-search') as HTMLInputElement).value.trim();
+    if (query) params.set('q', query);
+    const { ok, data } = await api(`orders.php?${params.toString()}`);
+    if (requestId !== ordersRequest) return;
     if (!ok) { $('orders-msg').textContent = data.error || 'No se pudieron cargar los pedidos.'; return; }
     const list: any[] = data.orders || [];
-    const dirInfo = data._dir ? ` · Carpeta: ${data._dir} (${data._count ?? 0} archivos)` : '';
-    $('orders-msg').textContent = list.length ? `${list.length} pedido(s), más recientes primero.${dirInfo}` : `Todavía no hay pedidos.${dirInfo}`;
+    ordersPage = Number(data.page) || 1;
+    ordersPages = Number(data.pages) || 1;
+    $('orders-msg').textContent = data.total ? `${data.total} pedido(s)${query ? ' encontrados' : ''}, más recientes primero.` : (query ? 'No se encontraron pedidos.' : 'Todavía no hay pedidos.');
+    $('orders-pagination').textContent = `Página ${ordersPage} de ${ordersPages}`;
+    ($('orders-prev') as HTMLButtonElement).disabled = ordersPage <= 1;
+    ($('orders-next') as HTMLButtonElement).disabled = ordersPage >= ordersPages;
     $('orders-body').innerHTML = list.map((o) => {
       const [label, cls] = STATUS[o.status] || [o.status, 'bg-gray-100 text-gray-600'];
       const fecha = o.created_at ? new Date(o.created_at).toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' }) : '';
       const sandbox = o.sandbox ? '<span class="ml-1 text-[10px] font-bold bg-purple-100 text-purple-600 px-1.5 py-0.5 rounded">PRUEBA</span>' : '';
       return `<tr class="order-row border-t border-gray-100 hover:bg-gray-50 cursor-pointer" data-ref="${esc(o.reference)}">
         <td class="px-4 py-3 whitespace-nowrap">${esc(fecha)}</td>
-        <td class="px-4 py-3 font-mono text-xs">${esc(o.reference)}</td>
+        <td class="px-4 py-3 font-mono text-xs">${esc(o.reference)}${o.wompi_transaction_id ? `<div class="mt-1 text-[10px] text-gray-500">Wompi: ${esc(o.wompi_transaction_id)}</div>` : '<div class="mt-1 text-[10px] text-gray-400">Sin ID Wompi</div>'}</td>
         <td class="px-4 py-3">${esc(o.customer)}<div class="text-xs text-gray-500">${esc(o.email)}</div></td>
         <td class="px-4 py-3 text-right font-bold whitespace-nowrap">${money(Number(o.total) || 0)}</td>
         <td class="px-4 py-3"><span class="text-[11px] font-bold px-2 py-1 rounded-full ${cls}">${label}</span>${sandbox}</td>
       </tr>`;
     }).join('');
   }
+
+  $('orders-search').addEventListener('input', () => {
+    ordersPage = 1;
+    clearTimeout(ordersSearchTimer);
+    ordersSearchTimer = setTimeout(loadOrders, 300);
+  });
+  $('orders-prev').addEventListener('click', () => { if (ordersPage > 1) { ordersPage--; loadOrders(); } });
+  $('orders-next').addEventListener('click', () => { if (ordersPage < ordersPages) { ordersPage++; loadOrders(); } });
 
   $('orders-body').addEventListener('click', async (e) => {
     // Botón sincronizar estado
@@ -176,7 +208,7 @@ import Layout from '../../layouts/Layout.astro';
       const ref  = syncBtn.dataset.ref || '';
       const qs   = txid ? `id=${encodeURIComponent(txid)}` : `ref=${encodeURIComponent(ref)}`;
       try {
-        const r = await fetch(`/api/sync-order.php?${qs}`);
+        const r = await fetch(`/api/sync-order.php?${qs}&from=admin`);
         const j = await r.json();
         if (j.ok) { syncBtn.textContent = `✓ ${j.status}`; setTimeout(loadOrders, 800); }
         else { syncBtn.textContent = 'No encontrado en Wompi'; syncBtn.disabled = false; }
@@ -213,6 +245,7 @@ import Layout from '../../layouts/Layout.astro';
               <span class="font-semibold">Transacción #</span> <span class="font-mono">${esc(o.wompi_transaction_id)}</span>
             </p>` : ''}
           ${o.payment_method ? `<p class="text-xs text-gray-500">Método: ${esc(o.payment_method)}</p>` : ''}
+          ${o.status_message ? `<p class="text-xs text-red-600 mt-1">Motivo: ${esc(o.status_message)}</p>` : ''}
           ${o.updated_at ? `<p class="text-xs text-gray-400">Actualizado: ${new Date(o.updated_at).toLocaleString('es-CO', {dateStyle:'short',timeStyle:'short'})}</p>` : ''}
           <button type="button" class="sync-btn mt-3 text-xs bg-jimaco-primary hover:bg-jimaco-primaryDark text-white font-bold uppercase px-3 py-1.5 rounded-lg" data-ref="${esc(o.reference)}" data-txid="${esc(o.wompi_transaction_id || '')}">↻ Sincronizar estado desde Wompi</button>
         </div>
@@ -229,7 +262,7 @@ import Layout from '../../layouts/Layout.astro';
     $('tx-register-btn').setAttribute('disabled', '');
     $('tx-msg').textContent = 'Consultando Wompi…';
     try {
-      const r = await fetch(`/api/sync-order.php?id=${encodeURIComponent(txId)}`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}' });
+      const r = await fetch(`/api/sync-order.php?id=${encodeURIComponent(txId)}&from=admin`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}' });
       let j: any = {};
       try { j = await r.json(); } catch { $('tx-msg').textContent = `Error del servidor (${r.status}): la respuesta no es JSON. ¿Está sync-order.php en el servidor?`; $('tx-register-btn').removeAttribute('disabled'); return; }
       if (j.ok) {

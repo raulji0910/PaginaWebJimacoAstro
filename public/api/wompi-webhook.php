@@ -1,6 +1,7 @@
 <?php
 header('Content-Type: application/json; charset=utf-8');
 
+require __DIR__ . '/lib/wompi.php';
 $configFile = __DIR__ . '/wompi-config.php';
 if (!file_exists($configFile)) { http_response_code(500); exit; }
 $config = require $configFile;
@@ -24,18 +25,23 @@ if (!hash_equals(hash('sha256', $concat), strtolower($event['signature']['checks
 
 $tx = $event['data']['transaction'] ?? null;
 if ($tx && !empty($tx['reference'])) {
-    $dir = dirname($_SERVER['DOCUMENT_ROOT']) . '/jimaco-orders';
     $ref = preg_replace('/[^A-Za-z0-9\-]/', '', $tx['reference']);
-    $file = "$dir/$ref.json";
+    // Wompi reintenta hasta 3 veces si no recibe 200: la clave id+estado evita registros duplicados.
+    wompi_record('events', ($tx['id'] ?? '') . '-' . ($tx['status'] ?? ''), [
+        'event' => $event['event'] ?? null,
+        'environment' => $event['environment'] ?? null,
+        'transaction_id' => $tx['id'] ?? null,
+        'reference' => $ref,
+        'status' => $tx['status'] ?? null,
+        'sent_at' => $event['sent_at'] ?? null,
+    ]);
+    $file = wompi_orders_dir() . "/$ref.json";
     if (file_exists($file)) {
-        $order = json_decode(file_get_contents($file), true);
-        $order['status'] = $tx['status'];
-        $order['wompi_transaction_id'] = $tx['id'];
-        $order['payment_method'] = $tx['payment_method_type'] ?? null;
-        $order['updated_at'] = date('c');
-        file_put_contents($file, json_encode($order, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+        $order = json_decode(file_get_contents($file), true) ?: [];
+        $order = wompi_apply($order, $tx, 'webhook', ($event['environment'] ?? '') === 'test');
+        file_put_contents($file, json_encode($order, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX);
 
-        if ($tx['status'] === 'APPROVED' && empty($order['notified'])) {
+        if (($order['status'] ?? '') === 'APPROVED' && empty($order['notified'])) {
             // Aviso interno por correo; la factura y el WhatsApp al cliente se agregan después.
             $to = 'ventas@jimaco.com.co';
             $lines = array_map(fn($i) => "- {$i['quantity']} x {$i['name']}", $order['items']);
@@ -44,6 +50,8 @@ if ($tx && !empty($tx['reference'])) {
             $order['notified'] = true;
             file_put_contents($file, json_encode($order, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
         }
+        // Confirmación al comprador (idempotente; nunca afecta la respuesta 200 a Wompi).
+        wompi_notify_buyer($file, ($event['environment'] ?? '') === 'test');
     }
 }
 echo json_encode(['ok' => true]);

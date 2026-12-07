@@ -70,28 +70,6 @@ export const PRODUCTS: StoreProduct[] = [
     isFeatured: true
   },
   {
-    id: 'varillas-copperweld',
-    sku: 'PJ-CAT-010',
-    name: 'Varillas Copperweld para Puesta a Tierra',
-    brand: 'JIMACO',
-    category: 'energia-solar',
-    categoryName: 'Energía Solar',
-    price: 48552,
-    taxIncluded: true,
-    stock: 100,
-    unit: 'Unidad',
-    image: '/images/catalogo/varillas-copperweld.jpg',
-    badge: 'Alta conductividad',
-    description: 'Varilla con núcleo de acero recubierto de cobre electrolítico de alta pureza, con alta conductividad eléctrica y excelente resistencia a la corrosión.',
-    specs: {
-      'Núcleo': 'Acero',
-      'Recubrimiento': 'Cobre electrolítico de alta pureza',
-      'Instalación': 'Vertical mediante hincado',
-      'Corrosión': 'Pensada para larga duración enterrada'
-    },
-    isFeatured: false
-  },
-  {
     id: 'ponchadora-hidraulica-tqk-70',
     sku: 'PJ-26554',
     name: 'Ponchadora Hidráulica 6-70 mm² 7 Ton TQK-70',

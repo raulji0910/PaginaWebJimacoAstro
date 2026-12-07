@@ -9,7 +9,7 @@ import Layout from '../layouts/Layout.astro';
       <h1 id="title" class="font-display font-extrabold text-3xl text-jimaco-dark mb-3">Verificando tu pago…</h1>
       <p id="message" class="text-gray-600 mb-2">Un momento, estamos confirmando tu transacción con Wompi.</p>
       <p id="ref" class="text-sm text-gray-500 mb-2"></p>
-      <p id="countdown" class="text-xs text-gray-400 mb-6"></p>
+      <div class="mb-6"></div>
       <div id="actions" class="space-y-3"></div>
     </div>
   </div>
@@ -25,16 +25,6 @@ import Layout from '../layouts/Layout.astro';
       ? 'bg-jimaco-primary hover:bg-jimaco-primaryDark text-white'
       : 'border-2 border-jimaco-primary text-jimaco-primary hover:bg-emerald-50'
     } font-display font-bold uppercase text-sm py-3 px-6 rounded-xl transition-all">${label}</a>`;
-
-  function redirectTo(path: string, delaySec: number) {
-    let t = delaySec;
-    $('countdown').textContent = `Volviendo al comercio en ${t}s…`;
-    const iv = setInterval(() => {
-      t--;
-      if (t <= 0) { clearInterval(iv); window.location.href = path; }
-      else $('countdown').textContent = `Volviendo al comercio en ${t}s…`;
-    }, 1000);
-  }
 
   function render(status: string, reference: string) {
     $('ref').innerHTML = reference
@@ -58,7 +48,9 @@ import Layout from '../layouts/Layout.astro';
       icon.textContent = '⏳';
       $('title').textContent = 'Pago en proceso';
       $('message').textContent = 'Tu banco está confirmando la transacción. Te avisaremos cuando se apruebe.';
-      $('actions').innerHTML = btn('/tienda', 'Volver al comercio', false);
+      $('actions').innerHTML =
+        `<button type="button" onclick="location.reload()" class="block w-full bg-jimaco-primary hover:bg-jimaco-primaryDark text-white font-display font-bold uppercase text-sm py-3 px-6 rounded-xl transition-all">Consultar de nuevo</button>` +
+        btn('/tienda', 'Volver al comercio', false);
 
     } else if (status === 'DECLINED') {
       icon.className = 'w-20 h-20 mx-auto mb-6 rounded-full bg-red-100 flex items-center justify-center text-5xl';
@@ -68,7 +60,13 @@ import Layout from '../layouts/Layout.astro';
       $('actions').innerHTML =
         btn('/tienda', 'Volver al comercio', true) +
         btn('https://wa.me/573123503397?text=Hola%20JIMACO,%20tuve%20un%20problema%20con%20mi%20pago', 'Escribir por WhatsApp', false);
-      redirectTo('/tienda', 5);
+
+    } else if (status === 'ERROR') {
+      icon.className = 'w-20 h-20 mx-auto mb-6 rounded-full bg-red-100 flex items-center justify-center text-5xl';
+      icon.textContent = '⚠️';
+      $('title').textContent = 'Error en el pago';
+      $('message').textContent = 'Wompi reportó un error al procesar la transacción. Tu carrito sigue guardado para que intentes de nuevo.';
+      $('actions').innerHTML = btn('/tienda', 'Volver al comercio', true);
 
     } else if (status === 'VOIDED') {
       icon.className = 'w-20 h-20 mx-auto mb-6 rounded-full bg-gray-100 flex items-center justify-center text-5xl';
@@ -76,7 +74,6 @@ import Layout from '../layouts/Layout.astro';
       $('title').textContent = 'Pago cancelado';
       $('message').textContent = 'Cancelaste el pago. Tu carrito sigue guardado.';
       $('actions').innerHTML = btn('/tienda', 'Volver al comercio', true);
-      redirectTo('/tienda', 4);
 
     } else {
       icon.className = 'w-20 h-20 mx-auto mb-6 rounded-full bg-red-100 flex items-center justify-center text-5xl';
@@ -86,63 +83,44 @@ import Layout from '../layouts/Layout.astro';
       $('actions').innerHTML =
         btn('/tienda', 'Volver al comercio', true) +
         btn('https://wa.me/573123503397?text=Hola%20JIMACO,%20tuve%20un%20problema%20con%20mi%20pago', 'Escribir por WhatsApp', false);
-      redirectTo('/tienda', 6);
     }
   }
 
-  async function fetchTransaction(txId: string) {
-    for (const host of ['production.wompi.co', 'sandbox.wompi.co']) {
-      try {
-        const r = await fetch(`https://${host}/v1/transactions/${encodeURIComponent(txId)}`);
-        if (!r.ok) continue;
-        const j = await r.json();
-        if (j.data) return j.data;
-      } catch {}
-    }
-    return null;
-  }
-
-  async function syncOrder(txId: string, reference: string) {
+  // El servidor valida el estado con Wompi y registra el pedido; el navegador solo aporta datos de contacto.
+  async function syncOrder(txId: string) {
+    let items: any[] = [];
+    let customer: any = {};
+    let savedRef = '';
     try {
-      let items: any[]  = [];
-      let customer: any = {};
-      try {
-        const savedRef  = localStorage.getItem('jimaco_pending_ref') || '';
-        const rawItems  = localStorage.getItem('jimaco_pending_items');
-        const rawCust   = localStorage.getItem('jimaco_pending_customer');
-        if (!savedRef || savedRef === reference || !reference) {
-          if (rawItems) items    = JSON.parse(rawItems);
-          if (rawCust)  customer = JSON.parse(rawCust);
-        }
-      } catch {}
-
-      const qs = txId ? `id=${encodeURIComponent(txId)}` : `ref=${encodeURIComponent(reference)}`;
-      const r  = await fetch(`/api/sync-order.php?${qs}`, {
+      savedRef = localStorage.getItem('jimaco_pending_ref') || '';
+      items    = JSON.parse(localStorage.getItem('jimaco_pending_items') || '[]');
+      customer = JSON.parse(localStorage.getItem('jimaco_pending_customer') || '{}');
+    } catch {}
+    try {
+      const r = await fetch(`/api/sync-order.php?id=${encodeURIComponent(txId)}`, {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
-        body:    JSON.stringify({ items, customer }),
+        body:    JSON.stringify({ reference: savedRef, items, customer }),
       });
-      if (r.ok) {
+      const j = await r.json();
+      if (j.ok && j.reference === savedRef) {
         try {
           localStorage.removeItem('jimaco_pending_ref');
           localStorage.removeItem('jimaco_pending_items');
           localStorage.removeItem('jimaco_pending_customer');
         } catch {}
       }
-    } catch {}
+      return j.ok ? j : null;
+    } catch { return null; }
   }
 
   if (!id) {
     render('ERROR', '');
   } else {
-    fetchTransaction(id)
-      .then(async (tx) => {
-        const status = tx?.status ?? 'ERROR';
-        const ref    = tx?.reference ?? '';
-        render(status, ref);
-        // Registrar en el panel siempre (pagado, rechazado o pendiente)
-        await syncOrder(id, ref);
-      })
+    syncOrder(id)
+      // Solo se muestra el estado que el servidor confirmó con Wompi. Si el servidor no responde, no se adivina
+      // desde el navegador (Wompi no admite consultas desde el frontend y la redirección no valida el pago).
+      .then((res) => render(res ? res.status : 'UNKNOWN', res?.reference ?? ''))
       .catch(() => render('ERROR', ''));
   }
 </script>

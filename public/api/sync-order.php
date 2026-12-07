@@ -1,11 +1,14 @@
 <?php
-ob_start(); // capturar cualquier output de PHP (warnings, notices) para no corromper el JSON
+// Servicio de retorno de Wompi. /pago-exitoso?id=<transacción> lo llama al volver del checkout
+// (y el panel admin para sincronizar a mano). El retorno del navegador solo se registra como diagnóstico:
+// el estado se toma siempre de la API de Wompi consultada desde el servidor. La confirmación principal es el webhook.
+ob_start();
 error_reporting(0);
 ini_set('display_errors', 0);
+require __DIR__ . '/lib/wompi.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
-header('Access-Control-Allow-Origin: *');
 
 function sync_respond($data) {
     ob_end_clean();
@@ -14,85 +17,62 @@ function sync_respond($data) {
 }
 
 $txId = preg_replace('/[^A-Za-z0-9\-]/', '', $_GET['id'] ?? '');
-$ref  = preg_replace('/[^A-Za-z0-9\-]/', '', $_GET['ref'] ?? '');
+if (!$txId) sync_respond(['ok' => false, 'error' => 'Falta el id de la transacción']);
 
-if (!$txId && !$ref) sync_respond(['ok' => false, 'error' => 'falta id o ref']);
+// Bitácora del retorno: solo los nombres de los parámetros recibidos, nunca sus valores completos.
+wompi_record('returns', $txId, [
+    'transaction_id' => $txId,
+    'params' => array_keys($_GET),
+    'source' => ($_GET['from'] ?? '') === 'admin' ? 'admin' : 'browser_return',
+]);
 
+$found = wompi_fetch_transaction($txId);
+if (!$found) {
+    wompi_record('returns', $txId, ['lookup' => 'NOT_FOUND'], false);
+    sync_respond(['ok' => false, 'status' => 'NOT_FOUND', 'error' => 'Transacción no encontrada en Wompi']);
+}
+$tx = $found['tx'];
+$orderRef = preg_replace('/[^A-Za-z0-9\-]/', '', $tx['reference'] ?? '');
+wompi_record('returns', $txId, [
+    'reference' => $orderRef,
+    'lookup' => $tx['status'] ?? null,
+    'verified_with_key' => $found['verified_with_key'],
+], false);
+
+// Datos del navegador: solo completan campos vacíos del pedido; nunca deciden el estado.
 $body         = json_decode(file_get_contents('php://input'), true) ?: [];
-$bodyItems    = $body['items']    ?? [];
-$bodyCustomer = $body['customer'] ?? [];
+$bodyMatches  = ($body['reference'] ?? '') === ($tx['reference'] ?? null);
+$bodyItems    = $bodyMatches && is_array($body['items'] ?? null) ? $body['items'] : [];
+$bodyCustomer = $bodyMatches && is_array($body['customer'] ?? null) ? $body['customer'] : [];
 
-// Consultar Wompi (producción primero, luego sandbox)
-$tx        = null;
-$isSandbox = false;
-foreach (['production.wompi.co' => false, 'sandbox.wompi.co' => true] as $host => $sandbox) {
-    $url = $txId
-        ? "https://$host/v1/transactions/" . urlencode($txId)
-        : "https://$host/v1/transactions?reference=" . urlencode($ref) . "&limit=1";
-    $ctx = stream_context_create(['http' => ['timeout' => 10, 'ignore_errors' => true]]);
-    $raw = @file_get_contents($url, false, $ctx);
-    if (!$raw) continue;
-    $j  = json_decode($raw, true);
-    $tx = $txId ? ($j['data'] ?? null) : ($j['data'][0] ?? null);
-    if ($tx) { $isSandbox = $sandbox; break; }
-}
-
-if (!$tx) sync_respond(['ok' => false, 'status' => 'NOT_FOUND', 'error' => 'Transacción no encontrada en Wompi']);
-
-// Buscar directorio jimaco-orders
-$candidates = [
-    dirname($_SERVER['DOCUMENT_ROOT']) . '/jimaco-orders',
-    $_SERVER['DOCUMENT_ROOT'] . '/../jimaco-orders',
-    dirname(dirname($_SERVER['DOCUMENT_ROOT'])) . '/jimaco-orders',
-    $_SERVER['DOCUMENT_ROOT'] . '/jimaco-orders-data',
-];
-$dir = $candidates[0];
-foreach ($candidates as $c) { if (is_dir($c)) { $dir = $c; break; } }
-if (!is_dir($dir)) @mkdir($dir, 0750, true);
-
-$orderRef = preg_replace('/[^A-Za-z0-9\-]/', '', $tx['reference'] ?? $ref);
-$file     = $orderRef ? "$dir/$orderRef.json" : null;
-
-if ($file) {
-    if (file_exists($file)) {
-        $order = json_decode(file_get_contents($file), true) ?: [];
-        $order['status']               = $tx['status'];
-        $order['wompi_transaction_id'] = $tx['id'];
-        $order['payment_method']       = $tx['payment_method_type'] ?? null;
-        $order['sandbox']              = $isSandbox;
-        $order['updated_at']           = date('c');
-        if (empty($order['items']) && !empty($bodyItems)) $order['items'] = $bodyItems;
-        if (!empty($bodyCustomer)) {
-            foreach (['address','city','country','email','phone','name','docType','docNumber'] as $k) {
-                if (empty($order['customer'][$k]) && !empty($bodyCustomer[$k]))
-                    $order['customer'][$k] = $bodyCustomer[$k];
-            }
-        }
-        file_put_contents($file, json_encode($order, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
-    } else {
-        $txCust = $tx['customer_data'] ?? [];
-        file_put_contents($file, json_encode([
-            'reference'            => $orderRef,
-            'status'               => $tx['status'],
-            'wompi_transaction_id' => $tx['id'],
-            'payment_method'       => $tx['payment_method_type'] ?? null,
-            'sandbox'              => $isSandbox,
-            'created_at'           => date('c'),
-            'updated_at'           => date('c'),
-            'total'                => ($tx['amount_in_cents'] ?? 0) / 100,
-            'items'                => $bodyItems,
-            'customer'             => [
-                'name'      => $bodyCustomer['name']      ?? $txCust['full_name']      ?? '',
-                'email'     => $bodyCustomer['email']     ?? $txCust['email']           ?? '',
-                'phone'     => $bodyCustomer['phone']     ?? $txCust['phone_number']    ?? '',
-                'docType'   => $bodyCustomer['docType']   ?? ($txCust['legal_id_type']  ?? ''),
-                'docNumber' => $bodyCustomer['docNumber'] ?? ($txCust['legal_id']        ?? ''),
-                'address'   => $bodyCustomer['address']   ?? '',
-                'city'      => $bodyCustomer['city']      ?? '',
-                'country'   => $bodyCustomer['country']   ?? 'Colombia',
-            ],
-        ], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+if ($orderRef) {
+    $file = wompi_orders_dir() . "/$orderRef.json";
+    $order = file_exists($file) ? (json_decode(file_get_contents($file), true) ?: []) : [
+        'reference'  => $orderRef,
+        'created_at' => date('c'),
+        'total'      => ($tx['amount_in_cents'] ?? 0) / 100,
+        'items'      => [],
+        'customer'   => [
+            'name'  => $tx['customer_data']['full_name'] ?? '',
+            'email' => $tx['customer_email'] ?? '',
+            'phone' => $tx['customer_data']['phone_number'] ?? '',
+        ],
+    ];
+    if (empty($order['items']) && $bodyItems) $order['items'] = $bodyItems;
+    foreach (['address', 'city', 'country', 'email', 'phone', 'name', 'docType', 'docNumber'] as $k) {
+        if (empty($order['customer'][$k]) && !empty($bodyCustomer[$k])) $order['customer'][$k] = (string)$bodyCustomer[$k];
     }
+    $order = wompi_apply($order, $tx, 'return_api_check', $found['sandbox']);
+    $order['verified_with_key'] = $found['verified_with_key'];
+    file_put_contents($file, json_encode($order, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX);
+    // Confirmación al comprador solo con el estado verificado por el servidor (idempotente).
+    if ($found['verified_with_key']) wompi_notify_buyer($file, $found['sandbox']);
 }
 
-sync_respond(['ok' => true, 'status' => $tx['status'], 'reference' => $tx['reference'] ?? $ref, 'sandbox' => $isSandbox, 'dir' => $dir]);
+sync_respond([
+    'ok' => true,
+    'status' => $tx['status'],
+    'reference' => $orderRef,
+    'sandbox' => $found['sandbox'],
+    'verified_with_key' => $found['verified_with_key'],
+]);

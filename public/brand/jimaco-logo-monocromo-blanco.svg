@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 533 108">
+<g><path transform="translate(0 0)" d="M36 8 V70 A22 22 0 0 1 14 92 H0" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path transform="translate(66 0)" d="M0 8 V92" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path transform="translate(96 0)" d="M0 92 V8 L50 66 L100 8 V92" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path transform="translate(226 0)" d="M0 92 L40 8 L80 92 M16 60 H64" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path transform="translate(336 0)" d="M75 24 A42 42 0 1 0 75 76" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path transform="translate(483 50)" d="M0.00 -36.00 L4.62 -45.77 L12.56 -44.25 L13.25 -33.47 L21.16 -29.12 L30.64 -34.31 L36.17 -28.42 L30.40 -19.29 L34.24 -11.12 L44.95 -9.75 L45.97 -1.73 L35.93 2.26 L34.24 11.12 L42.10 18.53 L38.21 25.62 L27.74 22.95 L21.16 29.12 L23.17 39.74 L15.85 43.18 L8.95 34.87 L0.00 36.00 L-4.62 45.77 L-12.56 44.25 L-13.25 33.47 L-21.16 29.12 L-30.64 34.31 L-36.17 28.42 L-30.40 19.29 L-34.24 11.12 L-44.95 9.75 L-45.97 1.73 L-35.93 -2.26 L-34.24 -11.12 L-42.10 -18.53 L-38.21 -25.62 L-27.74 -22.95 L-21.16 -29.12 L-23.17 -39.74 L-15.85 -43.18 L-8.95 -34.87 Z M-14 0 A14 14 0 1 0 14 0 A14 14 0 1 0 -14 0 Z" fill="#FFFFFF" fill-rule="evenodd"/></g>
+</svg>

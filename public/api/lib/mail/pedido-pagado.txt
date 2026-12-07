@@ -1,0 +1,21 @@
+JIMACO SAS - Pago aprobado
+
+¡Gracias por tu compra, {{NOMBRE}}!
+
+Tu pago fue aprobado por Wompi y tu pedido quedó registrado en JIMACO SAS.
+
+Referencia del pedido: {{REFERENCIA}}
+Total pagado: {{MONTO}} COP
+
+Productos:
+{{PRODUCTOS}}
+
+Un asesor de JIMACO se comunicará contigo para coordinar la entrega de tu pedido.
+
+¿Quieres volver a comprar? {{URL_TIENDA}}
+
+¿Tienes preguntas? Escríbenos
+WhatsApp: +57 312 350 3397 / 315 896 4700
+Correo: ventas@jimaco.com.co
+Cl. 23 #25-06, Samper Mendoza, Bogotá, Colombia
+www.jimaco.com.co

@@ -26,7 +26,8 @@ function jimaco_require_admin() {
 }
 
 function jimaco_admin_config() {
-    $file = dirname($_SERVER['DOCUMENT_ROOT']) . '/jimaco-data/admin-config.php';
+    require_once __DIR__ . '/storage.php';
+    $file = (jimaco_staging_path('jimaco-data') ?? (dirname($_SERVER['DOCUMENT_ROOT']) . '/jimaco-data')) . '/admin-config.php';
     if (!file_exists($file)) jimaco_json_out(500, ['error' => 'Panel no configurado']);
     return require $file;
 }

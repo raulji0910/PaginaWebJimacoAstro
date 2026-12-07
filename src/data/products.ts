@@ -543,7 +543,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     "id": "varilla-cooper",
-    "name": "Varilla cooper",
+    "name": "Varilla Copperweld",
     "reference": null,
     "price": null,
     "brand": null,
