@@ -57,7 +57,7 @@ const discountPercent = product.originalPrice && product.originalPrice > product
   </button>
 
   <!-- Imagen del Producto -->
-  <div class="p-5 bg-gradient-to-b from-gray-50/70 to-white flex items-center justify-center relative overflow-hidden aspect-4/3">
+  <div class="p-5 bg-gradient-to-b from-gray-50/70 to-white flex items-center justify-center relative overflow-hidden aspect-4/3 cursor-pointer" data-quick-view-open role="button" aria-label="Ver detalle del producto">
     <img
       src={product.image}
       alt={product.name}
@@ -80,7 +80,7 @@ const discountPercent = product.originalPrice && product.originalPrice > product
       </div>
 
       <!-- Título del Producto -->
-      <h3 class="text-sm font-bold font-sans text-gray-900 group-hover:text-jimaco-primary transition-colors line-clamp-2 leading-snug mb-2" title={product.name}>
+      <h3 class="text-sm font-bold font-sans text-gray-900 group-hover:text-jimaco-primary transition-colors line-clamp-2 leading-snug mb-2" data-quick-view-open style="cursor:pointer" title={product.name}>
         {product.name}
       </h3>
 

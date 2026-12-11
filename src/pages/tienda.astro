@@ -523,6 +523,14 @@ const countsByCategory = CATEGORIES.reduce((acc, cat) => {
         });
       });
 
+      // Tocar la imagen o el título de la tarjeta también abre la vista detallada (útil en móvil, sin hover)
+      document.querySelectorAll('.product-card [data-quick-view-open]').forEach(el => {
+        el.addEventListener('click', () => {
+          const trigger = el.closest('.product-card')?.querySelector('.quick-view-trigger-btn');
+          if (trigger) trigger.click();
+        });
+      });
+
       // Enlace desde los carruseles (/tienda?producto=id): abre directamente la ficha del producto
       const wantedId = new URLSearchParams(location.search).get('producto');
       if (wantedId) {
