@@ -41,14 +41,15 @@ if ($tx && !empty($tx['reference'])) {
         $order = wompi_apply($order, $tx, 'webhook', ($event['environment'] ?? '') === 'test');
         file_put_contents($file, json_encode($order, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX);
 
-        if (($order['status'] ?? '') === 'APPROVED' && empty($order['notified'])) {
+        // Los pagos de Sandbox (environment=test) nunca envían correo real a ventas.
+        if (($order['status'] ?? '') === 'APPROVED' && empty($order['notified']) && ($event['environment'] ?? '') !== 'test') {
             // Aviso interno por correo; la factura y el WhatsApp al cliente se agregan después.
             $to = 'ventas@jimaco.com.co';
             $lines = array_map(fn($i) => "- {$i['quantity']} x {$i['name']}", $order['items']);
             $msg = "Pago aprobado $ref\nTotal: $" . number_format($order['total'], 0, ',', '.') . " COP\n\nCliente: {$order['customer']['name']}\n{$order['customer']['docType']} {$order['customer']['docNumber']}\n{$order['customer']['email']} / {$order['customer']['phone']}\n{$order['customer']['address']}\n\n" . implode("\n", $lines);
             @mail($to, "Nuevo pedido pagado $ref", $msg, "From: no-reply@jimaco.com.co\r\nContent-Type: text/plain; charset=utf-8");
             $order['notified'] = true;
-            file_put_contents($file, json_encode($order, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+            file_put_contents($file, json_encode($order, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX);
         }
         // Confirmación al comprador (idempotente; nunca afecta la respuesta 200 a Wompi).
         wompi_notify_buyer($file, ($event['environment'] ?? '') === 'test');

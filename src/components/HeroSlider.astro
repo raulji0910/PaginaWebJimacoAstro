@@ -134,7 +134,7 @@ const slides = [
 
 <section class="relative w-full h-[620px] sm:h-[680px] lg:h-[760px] overflow-hidden bg-[#0A1A0D]" id="hero-slider">
   <!-- Slides Container -->
-  {slides.map((slide, index) => (
+  {slides.map((slide, index) => { const Heading = index === 0 ? 'h1' : 'h2'; return (
     <div
       class={`hero-slide absolute inset-0 transition-opacity duration-1000 ease-in-out ${index === 0 ? 'opacity-100 z-20' : 'opacity-0 z-10 pointer-events-none invisible'}`}
       data-index={index}
@@ -180,7 +180,7 @@ const slides = [
             <span class="inline-block bg-jimaco-primary/80 backdrop-blur-sm text-jimaco-accent text-xs font-bold uppercase tracking-widest px-3.5 py-1.5 rounded-full border border-emerald-500/30 mb-2 slide-anim-item">
               {slide.badge}
             </span>
-            <h1 class="font-display text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.05]">
+            <Heading class="font-display text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.05]">
               {slide.countTo ? (
                 <>
                   <span class="text-[#88D67C] block drop-shadow-md slide-anim-item">{slide.titleDark}</span>
@@ -196,7 +196,7 @@ const slides = [
                   <span class="text-white block drop-shadow-lg slide-anim-item">{slide.titleLight}</span>
                 </>
               )}
-            </h1>
+            </Heading>
           </div>
 
           <!-- Right: card de productos (Tienda o Suministros) o caja de texto -->
@@ -284,7 +284,7 @@ const slides = [
 
       </div>
     </div>
-  ))}
+  ); })}
 
   <!-- Slider Controls (Prev / Next & Indicator Dots) -->
   <div class="absolute bottom-6 right-6 sm:right-12 z-40 flex items-center gap-3">
